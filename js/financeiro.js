@@ -12,6 +12,16 @@
   var fmt = global.CLIC.fmt;
   var dados = global.CLIC.dados;
 
+  var escapar = CLIC.cadastrosFinanceiros.escapar;
+
+  function lancamentosVisiveis(d) {
+    const projetos = CLIC.sessao.projetos('Financeiro', d);
+    if (projetos === d.projetos) return d.lancamentosFinanceiros;
+    return d.lancamentosFinanceiros.filter(l => projetos.some(p =>
+      l.projetoId ? p.id === l.projetoId : p.nome === l.projeto
+    ));
+  }
+
   var filtroPeriodo = document.getElementById('filtro-periodo');
   var filtroProjeto = document.getElementById('filtro-projeto');
   var filtroTipo = document.getElementById('filtro-tipo');
@@ -33,7 +43,7 @@
     var d = dados.lerDados();
     if (filtroPeriodo) {
       var periodos = {};
-      d.lancamentosFinanceiros.forEach(function (l) { periodos[mesAno(l.data)] = true; });
+      lancamentosVisiveis(d).forEach(function (l) { periodos[mesAno(l.data)] = true; });
       var chaves = Object.keys(periodos).sort();
       filtroPeriodo.innerHTML = '<option value="">Período: Todos</option>' + chaves.map(function (k) {
         return '<option value="' + k + '">Período: ' + rotuloPeriodo(k + '-01') + '</option>';
@@ -44,10 +54,10 @@
     }
     if (filtroProjeto) {
       var projetos = {};
-      d.lancamentosFinanceiros.forEach(function (l) { projetos[l.projeto] = true; });
+      lancamentosVisiveis(d).forEach(function (l) { projetos[l.projeto] = true; });
       filtroProjeto.innerHTML = '<option value="">Projeto: Todos</option>' +
         Object.keys(projetos).sort().map(function (p) {
-          return '<option value="' + p + '">Projeto: ' + p.replace('Projeto ', '') + '</option>';
+          return '<option value="' + escapar(p) + '">Projeto: ' + escapar(p.replace('Projeto ', '')) + '</option>';
         }).join('');
     }
     if (filtroTipo) {
@@ -60,7 +70,7 @@
   /* ---------- Filtro + ordenação ---------- */
   function listar() {
     var d = dados.lerDados();
-    var lista = d.lancamentosFinanceiros.slice();
+    var lista = lancamentosVisiveis(d).slice();
 
     var periodo = filtroPeriodo ? filtroPeriodo.value : '';
     var projeto = filtroProjeto ? filtroProjeto.value : '';
@@ -95,24 +105,23 @@
 
   /* ---------- Tabela ---------- */
   function celulaPago(l) {
-    if (l.tipo === 'Entrada') return '<td>—</td>';
-    var sim = l.pago !== false;
-    return '<td><button class="clic-badge ' + (sim ? 'clic-badge--sim' : 'clic-badge--nao') +
-      '" type="button" data-pago="' + l.id + '" aria-label="Alternar pago" title="Alternar pago">' +
-      (sim ? 'Sim' : 'Não') + '</button></td>';
+    var sim = l.pago ?? (l.id === 1 || l.id === 2);
+    return '<td><input class="gestao-pago" type="checkbox" data-pago="' + escapar(l.id) +
+      '" aria-label="Pago: ' + escapar(l.descricao) + '"' + (sim ? ' checked' : '') +
+      (CLIC.sessao.pode('Financeiro', 'editar') ? '' : ' disabled') + '></td>';
   }
 
   function pintarTabela(lista) {
     var linhas = lista.map(function (l) {
       return '<tr>' +
         '<td>' + fmt.dataCurta(l.data) + '</td>' +
-        '<td>' + l.descricao + '</td>' +
-        '<td>' + l.cc + '</td>' +
-        '<td>' + l.projeto + '</td>' +
-        '<td>' + l.categoria + '</td>' +
-        '<td>' + l.notaFiscal + '</td>' +
-        '<td>' + l.custoProjeto + '</td>' +
-        '<td class="' + (l.tipo === 'Entrada' ? 'pos' : 'neg') + '">' + l.tipo + '</td>' +
+        '<td>' + escapar(l.descricao) + '</td>' +
+        '<td>' + escapar(l.cc) + '</td>' +
+        '<td>' + escapar(l.projeto) + '</td>' +
+        '<td>' + escapar(l.categoria) + '</td>' +
+        '<td>' + (l.anexo ? '<button type="button" class="acao-editar" data-anexo="' + escapar(l.id) + '" title="' + escapar(l.anexo) + '">' + escapar(l.notaFiscal === '—' ? l.anexo : l.notaFiscal) + '</button>' : escapar(l.notaFiscal)) + '</td>' +
+        '<td>' + escapar(l.custoProjeto) + '</td>' +
+        '<td class="' + (l.tipo === 'Entrada' ? 'pos' : 'neg') + '">' + escapar(l.tipo) + '</td>' +
         '<td class="num">' + fmt.moeda(l.valor) + '</td>' +
         celulaPago(l) +
         '</tr>';
@@ -204,77 +213,25 @@
   /* ---------- Alternar pago ---------- */
   tbody.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-pago]');
-    if (!btn) return;
+    if (!btn || !CLIC.sessao.pode('Financeiro', 'editar')) return;
     var id = Number(btn.getAttribute('data-pago'));
     var d = dados.lerDados();
     d.lancamentosFinanceiros.forEach(function (l) {
-      if (l.id === id) l.pago = l.pago === false ? true : false;
+      if (l.id === id && lancamentosVisiveis(d).includes(l)) l.pago = btn.checked;
     });
     dados.salvarDados(d);
     render();
     if (global.CLIC.toast) CLIC.toast('Status de pagamento atualizado.', 'sucesso');
   });
 
-  /* ---------- Novo lançamento ---------- */
-  var btnNovo = document.querySelector('[data-novo-lancamento]');
-  var formNovo = document.getElementById('form-lancamento');
-  if (btnNovo && formNovo && window.bootstrap) {
-    var modal = new bootstrap.Modal(document.getElementById('modal-lancamento'));
-    var camposProjeto = document.getElementById('novo-projeto');
-    var d0 = dados.lerDados();
-    var nomes = {};
-    d0.projetos.forEach(function (p) { nomes[p.nome] = true; });
-    if (camposProjeto) {
-      camposProjeto.innerHTML = Object.keys(nomes).map(function (n) {
-        return '<option>' + n + '</option>';
-      }).join('');
-    }
-
-    // A data nasce no período que está sendo visto: um lançamento novo não pode
-    // "sumir" da tabela por cair num mês fora do filtro atual.
-    btnNovo.addEventListener('click', function () {
-      var campoData = document.getElementById('novo-data');
-      var hoje = fmt.isoDeHoje();
-      var periodoAtual = filtroPeriodo ? filtroPeriodo.value : '';
-      if (campoData && !campoData.value) {
-        campoData.value = (periodoAtual && mesAno(hoje) !== periodoAtual)
-          ? periodoAtual + '-01'
-          : hoje;
-      }
-      modal.show();
-    });
-
-    formNovo.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var valor = Number(String(document.getElementById('novo-valor').value).replace(/\./g, '').replace(',', '.'));
-      if (!valor || valor <= 0) {
-        if (global.CLIC.toast) CLIC.toast('Informe um valor maior que zero.', 'erro');
-        document.getElementById('novo-valor').focus();
-        return;
-      }
-      var d = dados.lerDados();
-      d.lancamentosFinanceiros.push({
-        id: Date.now(),
-        data: document.getElementById('novo-data').value || fmt.isoDeHoje(),
-        descricao: document.getElementById('novo-descricao').value.trim() || 'Lançamento',
-        cc: document.getElementById('novo-cc').value.trim() || '—',
-        projeto: document.getElementById('novo-projeto').value,
-        categoria: document.getElementById('novo-categoria').value,
-        notaFiscal: document.getElementById('novo-nota').value.trim() || '—',
-        custoProjeto: document.getElementById('novo-custo').value,
-        tipo: document.getElementById('novo-tipo').value,
-        valor: valor
-      });
-      dados.salvarDados(d);
-
-      // o período do lançamento já está selecionado; só atualiza as opções
-      montarFiltros();
-
-      formNovo.reset();
-      modal.hide();
-      render();
-      if (global.CLIC.toast) CLIC.toast('Lançamento salvo.', 'sucesso');
-    });
+  function mostrarLancamento(item) {
+    montarFiltros();
+    filtroPeriodo.value = mesAno(item.data);
+    filtroProjeto.value = '';
+    filtroTipo.value = '';
+    CLIC.tabela.salvar('financeiro', { periodo: filtroPeriodo.value });
+    CLIC.tabela.reiniciarPagina('tabela-financeiro');
+    render();
   }
 
   /* ---------- Filtros ---------- */
@@ -300,5 +257,5 @@
   restaurarFiltros();
   global.CLIC.tabela.ligarLimparVazio('tabela-financeiro', limparFiltros);
   render();
-  global.CLIC.financeiro = { render: render };
+  global.CLIC.financeiro = { render: render, mostrarLancamento: mostrarLancamento };
 })(window);

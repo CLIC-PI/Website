@@ -10,6 +10,12 @@
   if (!tabela) return;
 
   var dados = global.CLIC.dados;
+  var pode = acao => CLIC.sessao.pode('Usuários e perfis', acao);
+  function escapar(v) {
+    const span = document.createElement('span');
+    span.textContent = v == null ? '' : String(v);
+    return span.innerHTML.replace(/"/g, '&quot;');
+  }
   var busca = document.getElementById('busca-usuarios');
   var fPerfil = document.getElementById('f-perfil');
   var fStatus = document.getElementById('f-status');
@@ -43,14 +49,14 @@
 
     var linhas = lista.map(function (u) {
       return '<tr>' +
-        '<td>' + u.nome + '</td>' +
-        '<td>' + u.email + '</td>' +
-        '<td><span class="clic-badge ' + (CLASSE_PERFIL[u.perfil] || 'clic-badge--azul') + '">' + u.perfil + '</span></td>' +
-        '<td><span class="clic-badge ' + (CLASSE_STATUS[u.status] || 'clic-badge--azul') + '">' + u.status + '</span></td>' +
-        '<td>' + u.ultimoAcesso + '</td>' +
+        '<td>' + escapar(u.nome) + '</td>' +
+        '<td>' + escapar(u.email) + '</td>' +
+        '<td><span class="clic-badge ' + (CLASSE_PERFIL[u.perfil] || 'clic-badge--azul') + '">' + escapar(u.perfil) + '</span></td>' +
+        '<td><span class="clic-badge ' + (CLASSE_STATUS[u.status] || 'clic-badge--azul') + '">' + escapar(u.status) + '</span></td>' +
+        '<td>' + escapar(u.ultimoAcesso) + '</td>' +
         '<td>' +
-          '<a class="acao-editar" href="usuario-editar.html?id=' + u.id + '">Editar</a> ' +
-          '<button class="acao-excluir" type="button" data-excluir="' + u.id + '" data-nome="' + u.nome + '">Excluir</button>' +
+          (pode('editar') ? '<a class="acao-editar" href="usuario-editar.html?id=' + escapar(u.id) + '">Editar</a> ' : '') +
+          (pode('excluir') ? '<button class="acao-excluir" type="button" data-excluir="' + escapar(u.id) + '" data-nome="' + escapar(u.nome) + '">Excluir</button>' : '') +
         '</td></tr>';
     });
 
@@ -131,7 +137,7 @@
 
     tabela.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-excluir]');
-      if (!btn) return;
+      if (!btn || !pode('excluir')) return;
       pendente = Number(btn.getAttribute('data-excluir'));
       var nome = btn.getAttribute('data-nome') || 'este usuário';
       var sessao = global.CLIC.sessao ? CLIC.sessao.ler() : null;
@@ -147,7 +153,7 @@
     var confirmar = document.getElementById('modal-excluir-confirmar');
     if (confirmar) {
       confirmar.addEventListener('click', function () {
-        if (pendente !== null) {
+        if (pendente !== null && pode('excluir')) {
           var d = dados.lerDados();
           d.usuarios = d.usuarios.filter(function (u) { return u.id !== pendente; });
           dados.salvarDados(d);
@@ -163,12 +169,14 @@
   /* ---------- Novo usuário ---------- */
   var btnNovo = document.querySelector('[data-novo-usuario]');
   var formNovo = document.getElementById('form-usuario');
+  if (btnNovo) btnNovo.hidden = !pode('incluir');
   if (btnNovo && formNovo && window.bootstrap) {
     var modalNovo = new bootstrap.Modal(document.getElementById('modal-usuario'));
     btnNovo.addEventListener('click', function () { modalNovo.show(); });
 
     formNovo.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!pode('incluir')) return;
       var nome = document.getElementById('u-nome');
       var email = document.getElementById('u-email');
       if (!nome.value.trim()) { nome.focus(); if (global.CLIC.toast) CLIC.toast('Informe o nome.', 'erro'); return; }
@@ -178,6 +186,9 @@
         return;
       }
       var d = dados.lerDados();
+      if (d.usuarios.some(u => u.email.toLowerCase() === email.value.trim().toLowerCase())) {
+        CLIC.toast('Já existe um usuário com este e-mail.', 'erro'); email.focus(); return;
+      }
       d.usuarios.push({
         id: Date.now(),
         nome: nome.value.trim(),

@@ -164,3 +164,40 @@
   .dash-abas a{flex:1 1 auto;justify-content:center;padding:0 8px}
   .usuario-acoes{flex-direction:column}
 }
+
+/* Opções de cada módulo mantêm o menu principal compacto. */
+.modulo-nav {position:relative}
+.modulo-nav > .clic-menu-btn {width:100%;padding-right:36px}
+.modulo-expandir {position:absolute;right:4px;top:5px;width:34px;height:38px;color:#fff;background:transparent;border:0;border-radius:5px;font-size:20px}
+.modulo-nav:has(.clic-menu-btn.ativo) > .modulo-expandir,.modulo-nav:has(.clic-menu-btn:hover) > .modulo-expandir {color:var(--clic-navy)}
+.modulo-links {padding:5px 0 0 18px}
+.modulo-links a {display:block;color:#eee;padding:7px 5px;font-size:.875rem}
+.modulo-links a:hover,.modulo-links [aria-current] {color:var(--clic-amarelo)}
+.clic-sidebar {max-height:100vh;overflow-y:auto}
+.clic-sidebar__perfil {flex-shrink:0}
+.abrir-nav {display:none}
+.dash-projetos .dash-card {min-height:300px}
+.dash-projetos .dash-donut-wrap {gap:12px}
+.projeto-medida {display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--clic-navy)}
+.dash-projetos progress {display:block;width:100%;height:14px;border:none;border-radius:8px;overflow:hidden;margin:12px 0 32px;color:var(--clic-navy);background:#e4ebf2}
+.dash-projetos progress::-webkit-progress-bar {background:#e4ebf2}
+.dash-projetos progress::-webkit-progress-value {background:var(--clic-navy)}
+.dash-projetos progress::-moz-progress-bar {background:var(--clic-navy)}
+#barra-realizado::-webkit-progress-value {background:var(--clic-amarelo)}
+#barra-realizado::-moz-progress-bar {background:var(--clic-amarelo)}
+@media(max-width:1199.98px){
+  .abrir-nav {display:inline-flex;align-items:center;min-height:40px;margin-bottom:16px;padding:0 14px;border:1px solid var(--clic-azul-aco);border-radius:8px;background:white;color:var(--clic-navy);font-weight:600}
+  .clic-sidebar:not(.aberta) {visibility:hidden}
+}
+@media(max-width:767.98px){.app-filtros .clic-input{flex-basis:auto}.dash-card{padding:16px}.dash-projetos .dash-card{min-height:0}}
+
+.clic-sidebar__avatar {grid-column:1}
+.clic-sidebar__nome,.clic-sidebar__cargo {grid-column:2}
+.clic-sidebar__nome {grid-row:1}
+.clic-sidebar__cargo {grid-row:2}
+.clic-sidebar__sair {grid-column:3}
+.clic-app__main:has(.dash-linha-topo) .app-topo {margin-bottom:23px}
+.clic-kpis--dash {margin-bottom:24px}
+.clic-kpi--dash {display:block}
+.clic-kpi--dash .clic-kpi__valor {font-size:clamp(1.5rem,2.35vw,2.125rem);line-height:1.2}
+@media(min-width:768px){.dash-linha-topo .dash-abas{width:495px}.dash-linha-topo .dash-abas a{flex:1;justify-content:center}.dash-projetos{gap:24px;margin-bottom:24px}}

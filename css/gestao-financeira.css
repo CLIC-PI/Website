@@ -1,0 +1,38 @@
+.gestao-trilha { margin: -20px 0 4px; color: var(--clic-texto-sec); font-size: .875rem }
+.gestao-trilha a { color: var(--clic-navy) }
+.gestao-grid { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(280px,1fr); gap: 24px; align-items: start }
+.gestao-card { background: #fff; border: 1px solid var(--clic-borda); border-radius: 12px; padding: 24px; min-width: 0 }
+.gestao-card h2 { color: var(--clic-navy); font-size: 1.125rem; font-weight: 700; margin: 0 0 16px }
+.gestao-campos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
+.gestao-campos .clic-campo { min-width: 0 }
+.gestao-campos textarea { min-height: 78px; padding-block: 10px }
+.gestao-campos .clic-campo__input, .gestao-card .clic-campo__input { width: 100%; min-width: 0 }
+.gestao-largo { grid-column: 1/-1 }
+.gestao-coluna { display: grid; gap: 16px }
+.gestao-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px }
+.gestao-acoes a, .app-topo a.clic-btn-app { text-decoration: none; justify-content: center }
+.gestao-card [type=radio], .gestao-card [type=checkbox], #modal-lancamento input { accent-color: var(--clic-navy) }
+.gestao-opcoes { display:flex; flex-wrap:wrap; align-items:center; gap:16px; min-height:44px }
+.gestao-opcoes label { display:inline-flex; gap:7px; align-items:center }
+.gestao-grade-conta { display: grid; grid-template-columns: 1fr 2fr; gap: 10px }
+.gestao-total { background: var(--clic-navy); border-radius: 10px; padding: 20px; color: #fff; margin-top: 8px }
+.gestao-total strong { color:var(--clic-amarelo); display:block; margin:5px 0; font-size:1.65rem }
+.gestao-total small { display:block; margin-top: 10px }
+.gestao-equipe { display:flex; flex-wrap:wrap; gap:12px; align-items:stretch }
+.gestao-equipe button { display:flex; align-items:center; text-align:left; gap:12px; padding:12px; border:1px solid var(--clic-borda); border-radius:8px; background:var(--clic-fundo-suave); color:var(--clic-navy) }
+.gestao-equipe small { display:block;color:var(--clic-texto);margin-top:3px }
+.gestao-avatar { display:grid; place-items:center; background:var(--clic-azul-claro); border-radius:50%; width:40px; height:40px; font-weight:700 }
+.gestao-equipe details { align-self:center; position:relative }
+.gestao-equipe summary { cursor:pointer; color:var(--clic-navy); font-weight:600; padding:12px; list-style:none; border:1px dashed var(--clic-azul-aco); border-radius:8px }
+.gestao-equipe details div { position:absolute; padding:10px; z-index:2; border:1px solid var(--clic-borda); border-radius:8px; background:white; box-shadow:var(--clic-sombra); width:max-content; max-width:80vw }
+.gestao-equipe details label { display:block; padding:5px }
+.gestao-equipe-nota { margin:16px 0 0; color:var(--clic-texto-sec); font-size:.875rem }
+.gestao-anexo { display:grid; place-items:center; position:relative; border:1px dashed var(--clic-azul-aco); border-radius:8px; min-height:72px; padding:12px; text-align:center }
+.gestao-anexo input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+.gestao-anexo:focus-within { outline:2px solid var(--clic-navy) }
+.gestao-pago { width:20px; height:20px; accent-color:var(--clic-navy); cursor:pointer }
+#modal-lancamento .modal-dialog { max-width:640px }
+#modal-lancamento .modal-header { align-items:flex-start }
+#modal-lancamento .modal-header p { margin:6px 0 0; font-size:.875rem; color:var(--clic-texto-sec) }
+@media(max-width:1050px){ .gestao-grid { grid-template-columns: minmax(0,1fr) } .gestao-equipe details div { position:static } }
+@media(max-width:600px){ .gestao-trilha{margin-top:0}.gestao-card { padding:16px } .gestao-campos { grid-template-columns: 1fr } #modal-lancamento .modal-dialog{margin:.5rem} }

@@ -1,132 +1,80 @@
-/* =====================================================
-   CLIC — sessao.js
-   Login simulado, proteção das telas internas e perfil.
-   Chave: sessionStorage['clic.sessao'] (ou localStorage
-   quando "Manter conectado" está marcado).
-   ===================================================== */
+/* Sessão de demonstração e contas locais deste navegador. */
 (function (global) {
   'use strict';
-
-  var CHAVE = 'clic.sessao';
-
-  // Contas do protótipo (qualquer senha com 8+ caracteres funciona)
-  var CONTAS = [
-    { email: 'carloseduardomilann@gmail.com', nome: 'Carlos Milan',   perfil: 'Administrador' },
-    { email: 'nicolassilvapreviato@gmail.com', nome: 'Nicolas Silva', perfil: 'Gestor' },
-    { email: 'luccas.matheus@gmail.com',      nome: 'Luccas Matheus', perfil: 'Gestor' },
-    { email: 'luizbueno@gmail.com',           nome: 'Luiz Bueno',     perfil: 'Gestor' },
-    { email: 'salinhastropa@gmail.com',       nome: 'Lucas Willian',  perfil: 'Funcionário' }
-  ];
-
+  const CHAVE = 'clic.sessao';
+  const normalizar = email => String(email || '').trim().toLowerCase();
+  function cadastro(email) {
+    return global.CLIC.dados?.lerDados().usuarios.find(u => normalizar(u.email) === normalizar(email));
+  }
   function ler() {
     try {
-      var cru = sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE);
-      return cru ? JSON.parse(cru) : null;
-    } catch (e) { return null; }
+      const sessao = JSON.parse(sessionStorage.getItem(CHAVE) || localStorage.getItem(CHAVE));
+      if (!sessao) return null;
+      const registro = sessao.id ? global.CLIC.dados?.lerDados().usuarios.find(u => u.id === sessao.id) : cadastro(sessao.email);
+      if (registro?.status === 'Inativo' || (sessao.id && !registro)) { limpar(); return null; }
+      return registro ? publico(registro) : sessao;
+    } catch { return null; }
   }
-
+  function publico(u) { return { id: u.id, nome: u.nome, perfil: u.perfil, email: u.email }; }
   function gravar(usuario, manter) {
-    var json = JSON.stringify(usuario);
-    try {
-      if (manter) localStorage.setItem(CHAVE, json);
-      else sessionStorage.setItem(CHAVE, json);
-    } catch (e) {}
+    limpar();
+    (manter ? localStorage : sessionStorage).setItem(CHAVE, JSON.stringify(publico(usuario)));
   }
-
-  function limpar() {
-    try {
-      sessionStorage.removeItem(CHAVE);
-      localStorage.removeItem(CHAVE);
-    } catch (e) {}
-  }
-
+  function limpar() { sessionStorage.removeItem(CHAVE); localStorage.removeItem(CHAVE); }
   function iniciais(nome) {
-    var partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
-    if (!partes.length) return 'CL';
-    var a = partes[0].charAt(0);
-    var b = partes.length > 1 ? partes[partes.length - 1].charAt(0) : partes[0].charAt(1) || '';
-    return (a + b).toUpperCase();
+    const partes = String(nome || '').trim().split(/\s+/);
+    return (partes[0][0] + (partes.length > 1 ? partes.at(-1)[0] : '')).toUpperCase();
   }
-
-  function nomeDoEmail(email) {
-    var base = String(email || '').split('@')[0].replace(/[._-]+/g, ' ').trim();
-    return base.replace(/\b\w/g, function (c) { return c.toUpperCase(); }) || 'Usuário CLIC';
+  function aleatorio() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
   }
-
-  // Procura a conta; devolve {usuario} ou {erro}
-  function autenticar(email, senha) {
-    var normalizado = String(email || '').trim().toLowerCase();
-    var conta = null;
-    for (var i = 0; i < CONTAS.length; i++) {
-      if (CONTAS[i].email === normalizado) { conta = CONTAS[i]; break; }
-    }
-    if (conta) {
-      return { usuario: { email: conta.email, nome: conta.nome, perfil: conta.perfil } };
-    }
-    // E-mail válido fora da lista: entra como Gestor, nome tirado do endereço
-    return { usuario: { email: normalizado, nome: nomeDoEmail(normalizado), perfil: 'Gestor' } };
+  async function derivar(senha, sal) {
+    const enc = new TextEncoder();
+    const chave = await crypto.subtle.importKey('raw', enc.encode(senha), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(sal), iterations: 210000, hash: 'SHA-256' }, chave, 256);
+    return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
   }
-
-  function existeConta(email) {
-    var normalizado = String(email || '').trim().toLowerCase();
-    return CONTAS.some(function (c) { return c.email === normalizado; });
+  async function definirSenha(usuario, senha) {
+    usuario.sal = aleatorio();
+    usuario.senhaHash = await derivar(senha, usuario.sal);
   }
-
-  function inicioPorPerfil(perfil) {
-    return perfil === 'Funcionário' ? 'horas-funcionario.html' : 'dashboard-financeiro.html';
+  async function autenticar(email, senha) {
+    const u = cadastro(email);
+    if (!u || u.status === 'Inativo') return { erro: 'Conta indisponível. Confira o e-mail ou crie uma conta.' };
+    if (u.senhaHash && await derivar(senha, u.sal) !== u.senhaHash) return { erro: 'E-mail ou senha incorretos.' };
+    return { usuario: publico(u) };
   }
-
-  // Guarda síncrona: sem sessão, volta ao login antes de pintar a tela
-  function exigirSessao() {
-    var s = ler();
-    if (!s) {
-      location.replace('entrar.html');
-      return null;
-    }
-    return s;
+  function pode(tela, acao = 'ver') {
+    const s = ler();
+    if (!s) return false;
+    const u = cadastro(s.email) || s;
+    return !!global.CLIC.permissoes?.regra(u, tela)?.[acao];
   }
-
-  // Preenche nome, iniciais e cargo na sidebar
+  function projetos(tela, dados) {
+    const s = ler();
+    if (!s) return [];
+    const u = cadastro(s.email) || s;
+    const regra = global.CLIC.permissoes?.regra(u, tela);
+    if (!regra?.ver) return [];
+    if (regra.escopo === 'Todos') return dados.projetos;
+    const nomes = [u.nome];
+    if (u.id === 1) nomes.push('Carlos Eduardo');
+    return dados.projetos.filter(p => (u.id && p.criadorId === u.id) || nomes.includes(p.responsavel) || p.equipe?.includes(u.id) ||
+      dados.registrosHoras.some(r => nomes.includes(r.colaborador) && r.projeto === p.nome && r.cc === p.cc));
+  }
+  const inicioPorPerfil = perfil => perfil === 'Funcionário' ? 'horas-funcionario.html' : 'dashboard-financeiro.html';
   function preencherSidebar() {
-    var s = ler();
-    if (!s) return;
-    var nome = document.querySelector('.clic-sidebar__nome');
-    var cargo = document.querySelector('.clic-sidebar__cargo');
-    var avatar = document.querySelector('.clic-sidebar__avatar');
-    if (nome) nome.textContent = s.nome;
-    if (cargo) cargo.textContent = s.perfil;
-    if (avatar) avatar.textContent = iniciais(s.nome);
+    const u = ler();
+    if (!u) return;
+    for (const [classe, valor] of [['nome', u.nome], ['cargo', u.perfil], ['avatar', iniciais(u.nome)]]) {
+      const el = document.querySelector('.clic-sidebar__' + classe);
+      if (el) el.textContent = valor;
+    }
   }
-
-  // Funcionário enxerga apenas o item Horas (frame 07d)
-  function aplicarPerfil() {
-    var s = ler();
-    if (!s || s.perfil !== 'Funcionário') return;
-    document.querySelectorAll('.clic-sidebar__menu .clic-menu-btn').forEach(function (b) {
-      var rotulo = b.textContent.trim();
-      if (rotulo !== 'Horas') b.remove();
-    });
-  }
-
-  global.CLIC = global.CLIC || {};
-  global.CLIC.sessao = {
-    CHAVE: CHAVE,
-    contas: CONTAS,
-    ler: ler,
-    gravar: gravar,
-    limpar: limpar,
-    autenticar: autenticar,
-    existeConta: existeConta,
-    iniciais: iniciais,
-    inicioPorPerfil: inicioPorPerfil,
-    exigirSessao: exigirSessao,
-    preencherSidebar: preencherSidebar,
-    aplicarPerfil: aplicarPerfil
+  global.CLIC ||= {};
+  global.CLIC.sessao = { CHAVE, ler, gravar, limpar, iniciais, autenticar, definirSenha, aleatorio, derivar, pode, projetos,
+    cadastro, existeConta: email => !!cadastro(email), inicioPorPerfil, preencherSidebar,
+    exigirSessao() { const s = ler(); if (!s) location.replace('entrar.html'); return s; }
   };
-
-  // Aplicações automáticas em qualquer tela que carregue este script
-  document.addEventListener('DOMContentLoaded', function () {
-    preencherSidebar();
-    aplicarPerfil();
-  });
+  document.addEventListener('DOMContentLoaded', preencherSidebar);
 })(window);

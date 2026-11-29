@@ -53,10 +53,14 @@
         { id: 7,  data: '2026-10-16', projeto: 'Projeto Alfa', cc: '26038', colaborador: 'Carlos Eduardo',   descricao: 'Implementação do painel financeiro', inicio: '08:00', fim: '18:00' },
         { id: 8,  data: '2026-10-16', projeto: 'Projeto Alfa', cc: '24014', colaborador: 'Nicolas Silva',    descricao: 'Ajustes no protótipo',              inicio: '08:00', fim: '17:00' },
         { id: 9,  data: '2026-10-17', projeto: 'Projeto Alfa', cc: '26038', colaborador: 'Luiz Bueno',       descricao: 'Integração com o módulo de horas',  inicio: '08:00', fim: '18:00' },
-        { id: 10, data: '2026-10-17', projeto: 'Projeto Beta', cc: '25102', colaborador: 'Lucas Willian',    descricao: 'Testes de usabilidade',             inicio: '09:00', fim: '18:00' },
+        { id: 10, data: '2026-10-12', projeto: 'Projeto Alfa', cc: '26038', colaborador: 'Lucas Willian', descricao: 'Levantamento de requisitos', inicio: '09:00', fim: '12:30' },
+        { id: 14, data: '2026-10-14', projeto: 'Projeto Alfa', cc: '26038', colaborador: 'Lucas Willian', descricao: 'Modelagem do banco de dados', inicio: '08:30', fim: '11:00' },
+        { id: 15, data: '2026-10-15', projeto: 'Projeto Beta', cc: '25102', colaborador: 'Lucas Willian', descricao: 'Testes e correções', inicio: '14:00', fim: '17:30' },
+        { id: 16, data: '2026-10-16', projeto: 'Projeto Alfa', cc: '24014', colaborador: 'Lucas Willian', descricao: 'Reunião com o cliente', inicio: '10:00', fim: '11:30' },
+        { id: 17, data: '2026-10-16', projeto: 'Projeto Alfa', cc: '24014', colaborador: 'Lucas Willian', descricao: 'Revisão do protótipo', inicio: '12:00', fim: '15:00' },
         { id: 11, data: '2026-10-19', projeto: 'Projeto Alfa', cc: '26038', colaborador: 'Carlos Eduardo',   descricao: 'Revisão de relatórios',             inicio: '08:00', fim: '18:00' },
         { id: 12, data: '2026-10-19', projeto: 'Projeto Alfa', cc: '24017', colaborador: 'Luiz Bueno',       descricao: 'Consultoria de processos',          inicio: '08:00', fim: '17:00' },
-        { id: 13, data: '2026-10-20', projeto: 'Projeto Alfa', cc: '26038', colaborador: 'Matheus Prudente', descricao: 'Documentação técnica',              inicio: '08:00', fim: '18:00' }
+        { id: 13, data: '2026-10-20', projeto: 'Projeto Alfa', cc: '26038', colaborador: 'Matheus Prudente', descricao: 'Documentação técnica',              inicio: '08:00', fim: '13:00' }
       ],
       reembolsos: [
         { id: 1, numero: '0231', colaborador: 'Lucas Willian',    projeto: 'Projeto Beta', descricao: 'Taxi até o cliente',   valor: 85,  status: 'Pendente', data: '2026-09-18' },
@@ -93,17 +97,29 @@
   }
 
   /* ---------- Leitura / escrita ---------- */
+  function completarExemplos(d) {
+    if (d.revisaoModelo >= 2) return d;
+    // Acrescenta os vínculos do novo Figma sem substituir edições locais.
+    const equipes = [[1,4,5],[2,3,4],[1,3,4],[6,5],[2],[6,4]];
+    d.projetos.forEach(p => { if (!p.equipe && equipes[p.id-1]) p.equipe = equipes[p.id-1]; });
+    d.lancamentosFinanceiros.forEach(l => {
+      if (l.id >= 1 && l.id <= 8 && l.pago === undefined) l.pago = ![3,5,7,8].includes(l.id);
+    });
+    d.revisaoModelo = 2;
+    salvarDados(d);
+    return d;
+  }
+
   function lerDados() {
     try {
       var cru = localStorage.getItem(CHAVE);
       if (cru) {
         var d = JSON.parse(cru);
-        if (d && d.versao === VERSAO) return d;
+        if (d && d.versao === VERSAO) return completarExemplos(d);
       }
     } catch (e) {}
     var novo = exemplos();
-    salvarDados(novo);
-    return novo;
+    return completarExemplos(novo);
   }
 
   function salvarDados(d) {
@@ -114,8 +130,7 @@
   function restaurarExemplos() {
     var novo = exemplos();
     try { localStorage.removeItem(CHAVE); } catch (e) {}
-    salvarDados(novo);
-    return novo;
+    return completarExemplos(novo);
   }
 
   /* ---------- Cálculos usados pelas telas ---------- */

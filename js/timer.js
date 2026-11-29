@@ -6,7 +6,8 @@
 (function (global) {
   'use strict';
 
-  var CHAVE = 'clic.cronometro';
+  var conta = CLIC.sessao.ler();
+  var CHAVE = 'clic.cronometro.' + (conta?.email || conta?.nome || 'local');
   var card = document.getElementById('cronometro');
   if (!card) return;
 
@@ -25,6 +26,19 @@
     if (CLIC.horas.mostrarTodos) CLIC.horas.mostrarTodos();
     else CLIC.horas.render();
   }
+
+  var podeIncluir = !CLIC.sessao.pode || CLIC.sessao.pode('Horas', 'incluir');
+  if (!podeIncluir) document.querySelector('.app-horas-grid').hidden = true;
+  var projetoSelecionado = document.getElementById('reg-projeto');
+  var centroSelecionado = document.getElementById('reg-codigo');
+  var base = CLIC.dados.lerDados();
+  var projetos = CLIC.sessao.projetos ? CLIC.sessao.projetos('Horas', base) : base.projetos;
+  var atual = projetoSelecionado.value;
+  projetoSelecionado.replaceChildren(new Option('Projeto',''));
+  for (const nome of new Set(projetos.map(p => p.nome))) projetoSelecionado.add(new Option(nome,nome));
+  if (projetos.some(p=>p.nome===atual)) projetoSelecionado.value=atual;
+  var diaSolicitado = new URLSearchParams(location.search).get('data');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(diaSolicitado)) document.getElementById('reg-data').value = diaSolicitado;
 
   function lerEstado() {
     try {
@@ -58,6 +72,9 @@
   function pintar() {
     var e = lerEstado();
     elTempo.textContent = formatar(msDecorridos(e));
+    var p = projetos.find(p => p.nome === projetoSelecionado.value && p.cc === centroSelecionado.value) || projetos.find(p => p.nome === projetoSelecionado.value) || projetos[0];
+    card.querySelector('.cronometro__rotulo').textContent = ['Cronômetro', e.projeto || p?.nome, e.cc || p?.cc].filter(Boolean).join(' · ');
+    btnIniciar.disabled = !podeIncluir || (!p && e.estado === 'ocioso');
     card.dataset.estado = e.estado;
     if (e.estado === 'rodando') {
       btnIniciar.textContent = 'Pausar';
@@ -86,6 +103,12 @@
       gravarEstado(e);
       clearInterval(timer);
     } else {
+      if (e.estado === 'ocioso') {
+        var p = projetos.find(p => p.nome === projetoSelecionado.value && p.cc === centroSelecionado.value) || projetos.find(p => p.nome === projetoSelecionado.value) || projetos[0];
+        if (!p || !podeIncluir) return;
+        e.projeto = p.nome;
+        e.cc = p.cc;
+      }
       e.tsInicio = Date.now();
       e.estado = 'rodando';
       gravarEstado(e);
@@ -103,22 +126,26 @@
       return;
     }
 
-    var horasDec = ms / 3600000;
+    if (!podeIncluir) return;
     var agora = new Date();
-    var inicio = new Date(agora.getTime() - ms);
+    agora.setSeconds(0, 0);
+    var inicio = new Date(agora.getTime() - Math.max(1, Math.round(ms / 60000)) * 60000);
     var d = CLIC.dados.lerDados();
     var s = CLIC.sessao ? CLIC.sessao.ler() : null;
 
-    d.registrosHoras.push({
-      id: Date.now(),
-      data: fmt().isoDeHoje(),
-      projeto: 'Projeto Alfa',
-      cc: '26038',
-      colaborador: s ? s.nome : 'Carlos Milan',
-      descricao: 'Cronômetro',
-      inicio: String(inicio.getHours()).padStart(2, '0') + ':' + String(inicio.getMinutes()).padStart(2, '0'),
-      fim: fmt().horaAgora()
-    });
+    function hora(dt) { return String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0'); }
+    while (inicio < agora) {
+      var dia = inicio.getFullYear() + '-' + String(inicio.getMonth()+1).padStart(2,'0') + '-' + String(inicio.getDate()).padStart(2,'0');
+      var limite = new Date(inicio);
+      limite.setHours(24,0,0,0);
+      var fim = new Date(Math.min(+agora,+limite));
+      d.registrosHoras.push({
+        id: Date.now() + d.registrosHoras.length, data: dia, projeto: e.projeto, cc: e.cc,
+        colaborador: s ? s.nome : 'Carlos Milan', descricao: 'Cronômetro',
+        inicio: hora(inicio), fim: +fim === +limite ? '24:00' : hora(fim)
+      });
+      inicio = fim;
+    }
     CLIC.dados.salvarDados(d);
 
     gravarEstado({ estado: 'ocioso', acumuladoMs: 0, tsInicio: null });
@@ -141,7 +168,9 @@
       var fim = document.getElementById('reg-fim');
       var desc = document.getElementById('reg-descricao');
 
+      if (!podeIncluir) return;
       var erros = [];
+      if (!projetos.some(p=>p.nome===projeto.value && p.cc===codigo.value.trim())) erros.push('centro de custo do projeto');
       if (!projeto.value || projeto.value === 'Projeto') erros.push('projeto');
       if (!data.value) erros.push('data');
       if (!inicio.value) erros.push('início');
@@ -183,9 +212,10 @@
   if (selProjeto) {
     selProjeto.addEventListener('change', function () {
       var d = CLIC.dados.lerDados();
-      var achou = d.projetos.filter(function (p) { return p.nome === selProjeto.value; })[0];
+      var achou = projetos.filter(function (p) { return p.nome === selProjeto.value; })[0];
       var campo = document.getElementById('reg-codigo');
-      if (achou && campo && !campo.value) campo.value = achou.cc;
+      if (campo) campo.value = achou ? achou.cc : "";
+      pintar();
     });
   }
 

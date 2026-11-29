@@ -12,6 +12,9 @@
   var fmt = global.CLIC.fmt;
   var dados = global.CLIC.dados;
 
+  var escapar = CLIC.cadastrosFinanceiros.escapar;
+  document.querySelector('[data-novo-projeto]').hidden = !CLIC.sessao.pode('Projetos', 'incluir');
+
   var fCC = document.getElementById('p-cc');
   var fNome = document.getElementById('p-nome');
   var fResp = document.getElementById('p-responsavel');
@@ -30,7 +33,7 @@
 
   function listar() {
     var d = dados.lerDados();
-    var lista = d.projetos.slice();
+    var lista = CLIC.sessao.projetos('Projetos', d).slice();
     var cc = fCC ? fCC.value.trim() : '';
     var nome = fNome ? fNome.value.trim().toLowerCase() : '';
     var resp = fResp ? fResp.value.trim().toLowerCase() : '';
@@ -49,11 +52,11 @@
     var linhas = lista.map(function (p) {
       var h = horasDoProjeto(p.cc) || HORAS_FIGMA[p.cc] || 0;
       return '<tr>' +
-        '<td>' + p.cc + '</td>' +
-        '<td>' + p.nome + '</td>' +
-        '<td>' + p.tipo + '</td>' +
-        '<td>' + p.responsavel + '</td>' +
-        '<td>' + p.status + '</td>' +
+        '<td>' + escapar(p.cc) + '</td>' +
+        '<td>' + (CLIC.sessao.pode('Projetos', 'editar') ? '<a href="projeto-novo.html?id=' + encodeURIComponent(p.id) + '">' + escapar(p.nome) + '</a>' : escapar(p.nome)) + '</td>' +
+        '<td>' + escapar(p.tipo) + '</td>' +
+        '<td>' + escapar(p.responsavel) + '</td>' +
+        '<td>' + escapar(p.status) + '</td>' +
         '<td>' + fmt.dataLonga(p.inicio) + '</td>' +
         '<td>' + (p.fim ? fmt.dataLonga(p.fim) : '-') + '</td>' +
         '<td>' + fmt.horas(h) + '</td>' +

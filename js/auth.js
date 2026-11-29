@@ -88,7 +88,7 @@
   /* ---------- Entrar ---------- */
   var formEntrar = document.getElementById('form-entrar');
   if (formEntrar) {
-    formEntrar.addEventListener('submit', function (e) {
+    formEntrar.addEventListener('submit', async function (e) {
       e.preventDefault();
       var email = document.getElementById('entrar-email');
       var senha = document.getElementById('entrar-senha');
@@ -98,15 +98,16 @@
       if (!emailValido(email.value.trim())) {
         marcarErro(email, 'Informe um e-mail válido.'); ok = false;
       }
-      if (senha.value.length < 8) {
-        marcarErro(senha, 'Use pelo menos 8 caracteres.'); ok = false;
+      if (senha.value.length < 6) {
+        marcarErro(senha, 'Use pelo menos 6 caracteres.'); ok = false;
       }
       if (!ok) {
         (email.closest('.clic-campo--erro') ? email : senha).focus();
         return;
       }
 
-      var r = sessao.autenticar(email.value, senha.value);
+      var r = await sessao.autenticar(email.value, senha.value);
+      if (r.erro) { marcarErro(senha, r.erro); return; }
       sessao.gravar(r.usuario, manter && manter.checked);
 
       var btn = formEntrar.querySelector('.clic-btn-auth');
@@ -120,7 +121,7 @@
   /* ---------- Criar conta ---------- */
   var formCriar = document.getElementById('form-criar');
   if (formCriar) {
-    formCriar.addEventListener('submit', function (e) {
+    formCriar.addEventListener('submit', async function (e) {
       e.preventDefault();
       var nome = document.getElementById('criar-nome');
       var email = document.getElementById('criar-email');
@@ -141,15 +142,32 @@
         return;
       }
 
-      // Nova conta entra como Gestor
-      sessao.gravar({ email: email.value.trim().toLowerCase(), nome: nome.value.trim(), perfil: 'Gestor' }, true);
-      var btn = formCriar.querySelector('.clic-btn-auth');
+      if (sessao.existeConta(email.value)) { marcarErro(email, 'Este e-mail já está cadastrado.'); return; }
+      const btn = formCriar.querySelector('.clic-btn-auth');
       carregar(btn);
-      setTimeout(function () { location.href = 'dashboard-financeiro.html'; }, 600);
+      const u = { id: Date.now(), email: email.value.trim().toLowerCase(), nome: nome.value.trim(), empresa: document.getElementById('criar-empresa').value.trim(), perfil: 'Gestor', status: 'Ativo', ultimoAcesso: '—' };
+      const codigo = sessao.aleatorio().slice(0, 12);
+      await sessao.definirSenha(u, senha.value);
+      u.recuperacao = await sessao.derivar(codigo, u.sal);
+      const dados = CLIC.dados.lerDados();
+      dados.usuarios.push(u);
+      CLIC.dados.salvarDados(dados);
+      sessao.gravar(u, true);
+      formCriar.replaceChildren();
+      const aviso = document.createElement('p');
+      aviso.textContent = 'Guarde seu código de recuperação em um lugar seguro. Ele permite redefinir sua senha neste navegador.';
+      const chave = document.createElement('strong');
+      chave.textContent = codigo;
+      const continuar = document.createElement('a');
+      continuar.className = 'clic-btn-auth';
+      continuar.href = 'dashboard-financeiro.html';
+      continuar.textContent = 'Acessar meus projetos';
+      formCriar.append(aviso, chave, continuar);
     });
   }
 
   /* ---------- Esqueci senha (4 etapas) ---------- */
+  let contaRecuperar, codigoLocal;
   var etapas = document.querySelectorAll('.auth-etapa');
   if (etapas.length) {
     var irPara = function (n) {
@@ -160,7 +178,7 @@
 
     var formEmail = document.getElementById('form-recuperar');
     if (formEmail) {
-      formEmail.addEventListener('submit', function (e) {
+      formEmail.addEventListener('submit', async function (e) {
         e.preventDefault();
         var email = document.getElementById('rec-email');
         var valor = email.value.trim();
@@ -177,6 +195,12 @@
           return;
         }
 
+        contaRecuperar = sessao.cadastro(valor);
+        codigoLocal = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+        document.getElementById('instrucao-codigo').textContent = contaRecuperar.recuperacao
+          ? 'Informe o código de recuperação que você guardou ao criar a conta.'
+          : 'Código de demonstração para esta conta local: ' + codigoLocal;
+        document.querySelector('[data-reenviar]').hidden = !!contaRecuperar.recuperacao;
         var btn = formEmail.querySelector('.clic-btn-auth');
         carregar(btn);
         setTimeout(function () { parar(btn); irPara(1); }, 600);
@@ -185,11 +209,12 @@
 
     var formCodigo = document.getElementById('form-codigo');
     if (formCodigo) {
-      formCodigo.addEventListener('submit', function (e) {
+      formCodigo.addEventListener('submit', async function (e) {
         e.preventDefault();
         var cod = document.getElementById('rec-codigo');
-        if (cod.value.trim().length < 6) {
-          marcarErro(cod, 'Informe o código de 6 dígitos.');
+        const valido = contaRecuperar?.recuperacao ? await sessao.derivar(cod.value.trim(), contaRecuperar.sal) === contaRecuperar.recuperacao : cod.value.trim() === codigoLocal;
+        if (!valido) {
+          marcarErro(cod, 'O código informado é inválido.');
           cod.focus();
           return;
         }
@@ -201,7 +226,7 @@
 
     var formNova = document.getElementById('form-nova-senha');
     if (formNova) {
-      formNova.addEventListener('submit', function (e) {
+      formNova.addEventListener('submit', async function (e) {
         e.preventDefault();
         var s1 = document.getElementById('nova-senha');
         var s2 = document.getElementById('nova-confirmar');
@@ -213,6 +238,14 @@
           marcarErro(s2, 'As senhas não coincidem.'); ok = false;
         }
         if (!ok) return;
+        const conta = sessao.cadastro(contaRecuperar.email);
+        if (!conta || conta.sal !== contaRecuperar.sal) { irPara(0); return; }
+        const codigo = document.getElementById('rec-codigo').value.trim();
+        await sessao.definirSenha(conta, s1.value);
+        conta.recuperacao = await sessao.derivar(codigo, conta.sal);
+        const dados = CLIC.dados.lerDados();
+        dados.usuarios = dados.usuarios.map(u => u.id === conta.id ? conta : u);
+        CLIC.dados.salvarDados(dados);
         var btn = formNova.querySelector('.clic-btn-auth');
         carregar(btn);
         setTimeout(function () { location.href = 'entrar.html?redefinida=1'; }, 600);
@@ -229,7 +262,8 @@
     // Reenviar código
     document.querySelectorAll('[data-reenviar]').forEach(function (b) {
       b.addEventListener('click', function () {
-        if (global.CLIC.toast) CLIC.toast('Código reenviado para o seu e-mail.', 'sucesso');
+        codigoLocal = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+        document.getElementById('instrucao-codigo').textContent = 'Novo código de demonstração: ' + codigoLocal;
       });
     });
   }

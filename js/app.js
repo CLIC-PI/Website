@@ -1,94 +1,126 @@
-/* =====================================================
-   CLIC — app.js
-   Estrutura comum das telas internas: menu ativo,
-   sidebar mobile, sair com aviso e matriz de permissões.
-   ===================================================== */
-(function (global) {
+/* Navegação dos módulos e suas telas auxiliares. */
+(() => {
   'use strict';
+  const sessao = CLIC.sessao;
+  const usuario = sessao.ler();
+  if (!usuario) { location.replace('entrar.html'); return; }
 
-  /* ---------- Item ativo do menu ---------- */
-  var pagina = location.pathname.split('/').pop() || 'dashboard-financeiro.html';
-  var mapa = {
-    'dashboard-financeiro.html': 'Dashboard',
-    'dashboard-horas.html': 'Dashboard',
-    'dashboard-reembolso.html': 'Reembolso',
-    'financeiro.html': 'Financeiro',
-    'projetos.html': 'Projetos',
-    'horas.html': 'Horas',
-    'horas-funcionario.html': 'Horas',
-    'usuarios.html': 'Usuários',
-    'usuario-editar.html': 'Usuários',
-    'em-construcao.html': null
-  };
-  var alvo = mapa[pagina];
-  // Tela em construção: destaca o módulo pedido (?secao=reembolso|projetos)
-  if (pagina === 'em-construcao.html') {
-    var secao = new URLSearchParams(location.search).get('secao');
-    alvo = { reembolso: 'Reembolso', projetos: 'Dashboard' }[secao] || null;
-  }
-  if (alvo) {
-    document.querySelectorAll('.clic-menu-btn').forEach(function (b) {
-      if (b.textContent.trim() === alvo) {
-        b.classList.add('ativo');
-        b.setAttribute('aria-current', 'page');
-      }
+  const pagina = location.pathname.split('/').pop();
+  const funcionario = usuario.perfil === 'Funcionário';
+  const grupos = [
+    ['Dashboard', [
+      ['Financeiro', 'dashboard-financeiro.html'], ['Projetos', 'dashboard-projetos.html'],
+      ['Horas', 'dashboard-horas.html'], ['Reembolso', 'dashboard-reembolso.html']
+    ]],
+    ['Financeiro', [
+      ['Controle financeiro', 'financeiro.html'], ['Plano de contas', 'plano-contas.html', 'Plano de contas'],
+      ['Tomadores e prestadores', 'prestadores.html', 'Tomador / prestador']
+    ]],
+    ['Projetos', [['Projetos', 'projetos.html'], ['Novo projeto', 'projeto-novo.html', 'Projetos', 'incluir']]],
+    ['Horas', [
+      ['Registro de horas', funcionario ? 'horas-funcionario.html' : 'horas.html'],
+      ...(!funcionario ? [['Calendário', 'horas-calendario.html'], ['Horas por usuário', 'horas-usuario.html']] : [])
+    ]],
+    ['Reembolso', [
+      ['Reembolsos', 'reembolsos.html'], ['Aprovação', 'reembolso-aprovacao.html', 'Reembolso', 'aprovar']
+    ]],
+    ['Usuários', [
+      ['Usuários e perfis', 'usuarios.html', 'Usuários e perfis'],
+      ['Custo por hora', 'custo-hora.html', 'Usuários e perfis', 'editar']
+    ]]
+  ];
+  const sidebar = document.querySelector('.clic-sidebar');
+  const main = document.querySelector('.clic-app__main');
+  if (!sidebar || !main) return;
+  let permitida = false;
+  let destino;
+  grupos.forEach(([nome, rotas]) => {
+    const links = rotas.filter(([, , tela = nome, acao = 'ver']) =>
+      sessao.pode(tela, 'ver') && sessao.pode(tela, acao));
+    destino ||= links[0]?.[1];
+    const ativa = links.some(([, url]) => url === pagina) ||
+      (nome === 'Projetos' && pagina === 'projeto-novo.html' && new URLSearchParams(location.search).has('id') && sessao.pode('Projetos','editar')) ||
+      (nome === 'Usuários' && pagina === 'usuario-editar.html' && sessao.pode('Usuários e perfis', 'editar')) ||
+      (nome === 'Horas' && !funcionario && pagina === 'horas-funcionario.html' && links.length > 0);
+    permitida ||= ativa;
+    let link = [...sidebar.querySelectorAll('.clic-menu-btn')].find(el => el.textContent.trim() === nome);
+    if (!links.length) { link?.remove(); return; }
+    if (!link) {
+      link = document.createElement('a');
+      link.className = 'clic-menu-btn';
+      link.textContent = nome;
+      sidebar.querySelector('nav').append(link);
+    }
+    link.href = links[0][1];
+    link.classList.toggle('ativo', !!ativa);
+    if (pagina === links[0][1]) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+    if (links.length < 2) return;
+    const grupo = document.createElement('div');
+    grupo.className = 'modulo-nav';
+    link.before(grupo);
+    grupo.append(link);
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'modulo-expandir';
+    botao.setAttribute('aria-label', 'Opções de ' + nome);
+    botao.textContent = '⌄';
+    const lista = document.createElement('div');
+    lista.className = 'modulo-links';
+    lista.id = 'submenu-' + grupos.findIndex(item => item[0] === nome);
+    lista.hidden = true;
+    botao.setAttribute('aria-expanded', 'false');
+    botao.setAttribute('aria-controls', lista.id);
+    botao.addEventListener('click', () => {
+      lista.hidden = !lista.hidden;
+      botao.setAttribute('aria-expanded', String(!lista.hidden));
     });
-  }
-
-  /* ---------- Sidebar no mobile ---------- */
-  var sidebar = document.querySelector('.clic-sidebar');
-  var abrir = document.querySelector('[data-abrir-menu]');
-  if (sidebar && abrir) {
-    abrir.addEventListener('click', function () {
-      sidebar.classList.toggle('aberta');
-      abrir.setAttribute('aria-expanded', sidebar.classList.contains('aberta'));
+    links.forEach(([rotulo, url]) => {
+      const a = document.createElement('a');
+      a.href = url;
+      a.textContent = rotulo;
+      if (url === pagina) a.setAttribute('aria-current', 'page');
+      lista.append(a);
     });
-    document.addEventListener('click', function (e) {
-      if (!sidebar.classList.contains('aberta')) return;
-      if (sidebar.contains(e.target) || abrir.contains(e.target)) return;
-      sidebar.classList.remove('aberta');
-      abrir.setAttribute('aria-expanded', 'false');
-    });
-  }
-
-  /* ---------- Sair ---------- */
-  document.querySelectorAll('[data-sair]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      e.preventDefault();
-      if (global.CLIC.sessao) CLIC.sessao.limpar();
-      try { sessionStorage.setItem('clic.aviso', 'Você saiu da sua conta.'); } catch (err) {}
-      location.href = 'entrar.html';
-    });
+    grupo.append(botao, lista);
   });
-
-  /* ---------- Matriz de permissões ---------- */
-  // "Ver" desmarcado desabilita e desmarca os demais da linha
-  function ligarMatriz() {
-    document.querySelectorAll('.perm-table tbody tr').forEach(function (tr) {
-      var checks = tr.querySelectorAll('.perm-check');
-      if (checks.length < 4) return;
-      var ver = checks[0];
-      var outros = [checks[1], checks[2], checks[3]];
-      var sincronizar = function () {
-        outros.forEach(function (c) {
-          c.disabled = !ver.checked;
-          if (!ver.checked) c.checked = false;
-        });
-      };
-      ver.addEventListener('change', sincronizar);
-      sincronizar();
-    });
+  if (!permitida && pagina !== 'em-construcao.html') {
+    if (destino) location.replace(destino);
+    else {
+      main.replaceChildren();
+      const aviso = document.createElement('p');
+      aviso.textContent = 'Seu perfil está sem acesso aos módulos. Entre em contato com o administrador.';
+      main.append(aviso);
+    }
   }
-  ligarMatriz();
-
-  /* ---------- Aviso de saída ---------- */
-  document.addEventListener('DOMContentLoaded', function () {
-    try {
-      var aviso = sessionStorage.getItem('clic.aviso');
-      if (aviso) {
-        sessionStorage.removeItem('clic.aviso');
-        if (global.CLIC.toast) CLIC.toast(aviso, 'info');
-      }
-    } catch (e) {}
+  const abrir = document.createElement('button');
+  abrir.className = 'abrir-nav';
+  abrir.type = 'button';
+  abrir.textContent = '☰  Menu';
+  abrir.setAttribute('aria-controls', sidebar.id || (sidebar.id = 'sidebar'));
+  main.prepend(abrir);
+  function alternar(aberta) {
+    sidebar.classList.toggle('aberta', aberta);
+    abrir.setAttribute('aria-expanded', String(aberta));
+  }
+  alternar(false);
+  abrir.addEventListener('click', () => {
+    alternar(!sidebar.classList.contains('aberta'));
+    if (sidebar.classList.contains('aberta')) sidebar.querySelector('a')?.focus();
   });
-})(window);
+  document.addEventListener('click', e => {
+    if (!sidebar.contains(e.target) && !abrir.contains(e.target)) alternar(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && sidebar.classList.contains('aberta')) {
+      alternar(false);
+      abrir.focus();
+    }
+  });
+  document.querySelectorAll('[data-sair]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    sessao.limpar();
+    sessionStorage.setItem('clic.aviso', 'Você saiu da sua conta.');
+    location.href = 'entrar.html';
+  }));
+})();

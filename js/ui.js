@@ -44,7 +44,7 @@
   }
 
   /* ---------- Logo da home: volta ao topo sem recarregar ---------- */
-  var naHome = /(^|\/)index\.html$/.test(location.pathname) || location.pathname === '/' ||
+  var naHome = document.body.classList.contains('page-landing') || /(^|\/)index\.html$/.test(location.pathname) || location.pathname === '/' ||
     /\/clic\/$/.test(location.pathname) || location.pathname === '';
   if (naHome) {
     document.querySelectorAll('.clic-header__logo, .clic-footer__marca a').forEach(function (a) {

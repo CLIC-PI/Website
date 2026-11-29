@@ -14,9 +14,10 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/horas-usuarios.css">
 </head>
 <body>
-<script>/* guarda de sessão: roda antes da tela pintar */(function(){try{var s=sessionStorage.getItem("clic.sessao")||localStorage.getItem("clic.sessao");if(!s){location.replace("entrar.html");return;}var u=JSON.parse(s);if(u&&u.perfil==="Funcionário"&&!/horas-funcionario.html$/.test(location.pathname)){location.replace("horas-funcionario.html");}}catch(e){location.replace("entrar.html");}})();</script>
+
 <div class="clic-app">
   <aside class="clic-sidebar" id="sidebar" aria-label="Menu lateral">
     <a class="clic-sidebar__logo" href="index.html" aria-label="CLIC — página inicial">
@@ -98,8 +99,11 @@
 <script src="js/tabela.js" defer></script>
 <script src="js/toasts.js" defer></script>
 <script src="js/ui.js" defer></script>
+<script src="js/permissoes.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/custos.js" defer></script>
 <script src="js/horas.js" defer></script>
+<script src="js/horas-editar.js" defer></script>
 <script src="js/timer.js" defer></script>
 </body>
 </html>

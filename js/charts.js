@@ -115,7 +115,7 @@
       var x1 = cx + r * Math.cos(ang), y1 = cy + r * Math.sin(ang);
       var x2 = cx + r * Math.cos(fim), y2 = cy + r * Math.sin(fim);
       var grande = frac > 0.5 ? 1 : 0;
-      var path = svgEl('path', {
+      var path = frac >= 1 ? svgEl('circle', {cx:cx, cy:cy, r:r, fill:'none', stroke:d.cor, 'stroke-width':esp}) : svgEl('path', {
         d: 'M ' + x1 + ' ' + y1 + ' A ' + r + ' ' + r + ' 0 ' + grande + ' 1 ' + x2 + ' ' + y2,
         fill: 'none', stroke: d.cor, 'stroke-width': esp, 'stroke-linecap': 'butt'
       });
@@ -250,11 +250,18 @@
   }
 
   /* ---------- Gráfico de linha (mockup landing) ---------- */
+  function rotuloEixo(svg, x, y, texto) {
+    var label = svgEl('text', { x: x, y: y, fill: TEXTO, 'font-size': 9, 'font-family': 'Inter, sans-serif' });
+    label.textContent = texto;
+    svg.appendChild(label);
+  }
+
   function linha(el) {
     if (!el) return;
     var W = 422, H = 116;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img' });
-    [6, 40, 74].forEach(function (y) {
+    [6, 40, 74].forEach(function (y, i) {
+      rotuloEixo(svg, 1, y + 5, ['15 mil','10 mil','5 mil'][i]);
       svg.appendChild(svgEl('line', { x1: 34, y1: y, x2: 412, y2: y, stroke: AZUL, 'stroke-opacity': .2, 'stroke-width': 1 }));
     });
     var pontos = [[34, 80], [90, 70], [150, 74], [210, 52], [270, 58], [330, 34], [412, 26]];
@@ -283,10 +290,11 @@
     var W = 376, H = 96;
     var alturas = [64, 80, 72, 88, 56, 32, 96];
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img' });
+    ['10h','5h','0h'].forEach(function (t,i) { rotuloEixo(svg, 1, 9+i*41, t); });
     var formas = [], alvos = [];
     alturas.forEach(function (h, i) {
       var rect = svgEl('rect', {
-        x: i * 54.67, y: H - h, width: 48, height: h, rx: 6,
+        x: 24 + i * 50, y: H - h, width: 43, height: h, rx: 6,
         fill: i === 3 ? AMARELO : AZUL
       });
       svg.appendChild(rect);

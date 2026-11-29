@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard de projetos — CLIC</title>
+  <meta name="description" content="CLIC — controle financeiro, projetos, horas e reembolsos.">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="clic-app">
+  <aside class="clic-sidebar" id="sidebar" aria-label="Menu lateral">
+    <a class="clic-sidebar__logo" href="index.html" aria-label="CLIC — página inicial">
+      <img src="assets/img/logo-oficial-dark.png" alt="CLIC" width="120" height="144">
+    </a>
+    <nav class="clic-sidebar__menu" aria-label="Navegação do sistema">
+      <a class="clic-menu-btn" href="dashboard-financeiro.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>Dashboard</a>
+      <a class="clic-menu-btn" href="financeiro.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Financeiro</a>
+      <a class="clic-menu-btn" href="projetos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="M9 13h6"/></svg>Projetos</a>
+      <a class="clic-menu-btn" href="horas.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>Horas</a>
+      <a class="clic-menu-btn" href="reembolsos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg>Reembolso</a>
+      <a class="clic-menu-btn" href="usuarios.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>Usuários</a>
+    </nav>
+    <div class="clic-sidebar__perfil">
+      <span class="clic-sidebar__avatar">CM</span>
+      <span class="clic-sidebar__nome">Carlos Milan</span>
+      <span class="clic-sidebar__cargo">Administrador</span>
+      <a class="clic-sidebar__sair" href="entrar.html" data-sair>Sair</a>
+    </div>
+  </aside>
+  <main class="clic-app__main">
+    <div class="app-topo">
+      <h1 class="clic-app__titulo">Dashboard</h1>
+    </div>
+    <div class="dash-linha-topo">
+      <div class="dash-abas" role="tablist" aria-label="Dashboards">
+        <a href="dashboard-financeiro.html" role="tab" aria-selected="false">Financeiro</a>
+        <a href="dashboard-projetos.html" role="tab" aria-selected="true" class="ativo">Projetos</a>
+        <a href="dashboard-horas.html" role="tab" aria-selected="false">Horas</a>
+        <a href="dashboard-reembolso.html" role="tab" aria-selected="false">Reembolso</a>
+      </div>
+      <select class="dash-periodo" id="periodo-dashboard" aria-label="Período do dashboard"></select>
+    </div>
+
+    <div class="clic-kpis clic-kpis--dash app-secao" id="kpi-projetos">
+      <article class="clic-kpi clic-kpi--dash kpi-1">
+        <p class="clic-kpi__rotulo">Projetos ativos</p><p class="clic-kpi__valor">—</p><p class="clic-kpi__nota"></p>
+      </article>
+      <article class="clic-kpi clic-kpi--dash kpi-2">
+        <p class="clic-kpi__rotulo">Projetos inativos</p><p class="clic-kpi__valor">—</p><p class="clic-kpi__nota"></p>
+      </article>
+      <article class="clic-kpi clic-kpi--dash kpi-3 clic-kpi--escuro">
+        <p class="clic-kpi__rotulo">Total de projetos</p><p class="clic-kpi__valor">—</p><p class="clic-kpi__nota"></p>
+      </article>
+    </div>
+    <div class="dash-grid dash-grid--duas dash-projetos">
+      <section class="dash-card">
+        <h2 class="dash-card__titulo">Receitas por tipo de projeto</h2>
+        <div class="dash-donut-wrap"><div id="receitas-projetos" class="dash-donut"></div><div class="dash-legenda"></div></div>
+      </section>
+      <section class="dash-card">
+        <h2 class="dash-card__titulo">Orçado × realizado (todos os projetos)</h2>
+        <div class="projeto-medida"><span>Orçamento total</span><b id="orcado"></b></div><progress id="barra-orcado" max="100" value="100" aria-label="Orçamento total"></progress>
+        <div class="projeto-medida"><span>Custo realizado</span><b id="realizado"></b></div><progress id="barra-realizado" max="100" value="0" aria-label="Percentual realizado"></progress>
+        <p class="dash-nota" id="saldo-projetos"></p>
+      </section>
+    </div>
+    <section class="dash-card">
+      <h2 class="dash-card__titulo">Projetos por situação</h2>
+      <div class="table-responsive"><table class="clic-tabela"><thead><tr><th>CC</th><th>Projeto</th><th>Tipo</th><th>Responsável</th><th>Situação</th><th>Saldo</th></tr></thead><tbody id="situacao-projetos"></tbody></table></div>
+    </section>
+  </main>
+</div>
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+<script src="js/sessao.js" defer></script>
+<script src="js/formatadores.js" defer></script>
+<script src="js/dados.js" defer></script>
+<script src="js/toasts.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/permissoes.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/charts.js" defer></script>
+<script src="js/dashboards.js" defer></script>
+</body>
+</html>

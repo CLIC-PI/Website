@@ -22,6 +22,20 @@
   var chavePagina = ehFuncionario ? 'horas-funcionario' : 'horas';
   var idFiltros = ehFuncionario ? 'filtros-horas-funcionario' : 'filtros-horas';
 
+  function escapar(valor) {
+    var el = document.createElement('span');
+    el.textContent = valor == null ? '' : String(valor);
+    return el.innerHTML.replace(/"/g, '&quot;');
+  }
+
+  function registros(d) {
+    var regra = CLIC.permissoes.regra(d.usuarios.find(u => u.email === sessao?.email) || sessao, 'Horas');
+    var projetos = CLIC.sessao.projetos ? CLIC.sessao.projetos('Horas', d) : d.projetos;
+    if (ehFuncionario || regra.escopo === 'Só as próprias') return d.registrosHoras.filter(r => r.colaborador === meuNome);
+    if (regra.escopo === 'Todos') return d.registrosHoras;
+    return d.registrosHoras.filter(r => projetos.some(p => p.cc === r.cc && p.nome === r.projeto));
+  }
+
   function referencia(listaBase) {
     var maior = null;
     (listaBase || []).forEach(function (r) {
@@ -49,10 +63,7 @@
   }
 
   function listar() {
-    var lista = dados.lerDados().registrosHoras.slice();
-    if (ehFuncionario && meuNome) {
-      lista = lista.filter(function (r) { return r.colaborador === meuNome; });
-    }
+    var lista = registros(dados.lerDados()).slice();
     var ref = referencia(lista);
     if (fPeriodo) lista = lista.filter(function (r) { return dentroDoPeriodo(r.data, fPeriodo.value, ref); });
     if (fColaborador && fColaborador.value) lista = lista.filter(function (r) { return r.colaborador === fColaborador.value; });
@@ -66,23 +77,22 @@
     var d = dados.lerDados();
     if (fColaborador) {
       var nomes = {};
-      d.registrosHoras.forEach(function (r) { nomes[r.colaborador] = true; });
+      registros(d).forEach(function (r) { nomes[r.colaborador] = true; });
       fColaborador.innerHTML = '<option value="">Colaborador: Todos</option>' +
         Object.keys(nomes).sort().map(function (n) {
-          return '<option value="' + n + '">Colaborador: ' + n.split(' ')[0] + '</option>';
+          return '<option value="' + escapar(n) + '">Colaborador: ' + escapar(n.split(' ')[0]) + '</option>';
         }).join('');
     }
     if (fProjeto) {
-      fProjeto.innerHTML = '<option value="">Projeto: Todos</option>' +
-        '<option value="Projeto Alfa">Projeto: Alfa</option>' +
-        '<option value="Projeto Beta">Projeto: Beta</option>';
+      fProjeto.replaceChildren(new Option('Projeto: Todos',''));
+      for (const nome of new Set(registros(d).map(r => r.projeto))) fProjeto.add(new Option('Projeto: '+nome,nome));
     }
     if (fCentro) {
       var ccs = {};
-      d.registrosHoras.forEach(function (r) { if (r.cc && r.cc !== '—') ccs[r.cc] = true; });
+      registros(d).forEach(function (r) { if (r.cc && r.cc !== '—') ccs[r.cc] = true; });
       fCentro.innerHTML = '<option value="">Centro de custo: Todos</option>' +
         Object.keys(ccs).sort().map(function (c) {
-          return '<option value="' + c + '">Centro de custo: ' + c + '</option>';
+          return '<option value="' + escapar(c) + '">Centro de custo: ' + escapar(c) + '</option>';
         }).join('');
     }
   }
@@ -96,21 +106,23 @@
   function render() {
     var lista = listar();
     var cols = colunas();
+    var d = dados.lerDados();
+    var podeEditar = !CLIC.sessao.pode || CLIC.sessao.pode("Horas", "editar");
     var linhas = lista.map(function (r) {
       var h = fmt.duracaoEntre(r.inicio, r.fim);
       var celulas = {
         data: '<td>' + fmt.dataCurta(r.data) + '</td>',
-        projeto: '<td>' + r.projeto + '</td>',
-        cc: '<td>' + r.cc + '</td>',
-        colaborador: '<td>' + r.colaborador + '</td>',
-        descricao: '<td>' + r.descricao + '</td>',
-        inicio: '<td>' + r.inicio + '</td>',
-        fim: '<td>' + r.fim + '</td>',
+        projeto: '<td>' + escapar(r.projeto) + '</td>',
+        cc: '<td>' + escapar(r.cc) + '</td>',
+        colaborador: '<td>' + escapar(r.colaborador) + '</td>',
+        descricao: '<td>' + escapar(r.descricao) + '</td>',
+        inicio: '<td>' + escapar(r.inicio) + '</td>',
+        fim: '<td>' + escapar(r.fim) + '</td>',
         horas: '<td>' + fmt.horas(h) + '</td>',
-        custo: '<td class="num">' + fmt.moeda(h * CLIC.dados.VALOR_HORA) + '</td>'
+        custo: '<td class="num">' + fmt.moeda(h * CLIC.custos.valor(d, r.colaborador, r.data)) + '</td>'
       };
       return '<tr>' + cols.map(function (c) { return celulas[c]; }).join('') +
-        '<td><button class="acao-editar" type="button" data-editar="' + r.id + '">Editar</button></td></tr>';
+        (podeEditar ? '<td><button class="acao-editar" type="button" data-editar="' + escapar(r.id) + '">Editar</button></td>' : '<td>—</td>') + '</tr>';
     });
     var temFiltro = !!((fPeriodo && fPeriodo.value && fPeriodo.value !== 'todos') ||
       (fColaborador && fColaborador.value) || (fProjeto && fProjeto.value) || (fCentro && fCentro.value));
@@ -166,10 +178,6 @@
   });
 
   global.CLIC.tabela.atalhos({ principal: fProjeto || fPeriodo, aoEsc: limparFiltros });
-  tabela.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-editar]');
-    if (btn && global.CLIC.toast) CLIC.toast('Use o registro manual para incluir um novo lançamento.', 'info');
-  });
 
   montarFiltros();
   restaurarFiltros();

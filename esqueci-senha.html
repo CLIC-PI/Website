@@ -68,14 +68,14 @@
       <!-- ETAPA 2: código -->
       <div class="auth-etapa" id="etapa-codigo">
         <div class="auth-intro">
-          <h1 class="auth-titulo">Verifique seu e-mail</h1>
-          <p class="auth-sub">Informe o código de verificação enviado por e-mail</p>
+          <h1 class="auth-titulo">Verifique seu código</h1>
+          <p class="auth-sub" id="instrucao-codigo">Informe seu código de recuperação.</p>
         </div>
         <form class="auth-form" id="form-codigo" novalidate>
           <div class="clic-campo">
             <label class="clic-campo__label" for="rec-codigo">Código de verificação</label>
-            <input class="clic-campo__input" type="text" id="rec-codigo" name="codigo" placeholder="Código de 6 dígitos" inputmode="numeric" autocomplete="one-time-code" required>
-            <p class="clic-campo__erro" role="alert">Informe o código de 6 dígitos.</p>
+            <input class="clic-campo__input" type="text" id="rec-codigo" name="codigo" placeholder="Código de recuperação" autocomplete="one-time-code" required>
+            <p class="clic-campo__erro" role="alert">Informe o código de recuperação.</p>
           </div>
           <div class="auth-reenvio">Não recebeu o código? <button class="auth-link" type="button" data-reenviar>Reenviar.</button></div>
           <button class="clic-btn-auth" type="submit">Redefinir senha</button>
@@ -121,6 +121,7 @@
   </main>
 
 <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+<script src="js/dados.js" defer></script>
 <script src="js/sessao.js" defer></script>
 <script src="js/toasts.js" defer></script>
 <script src="js/auth.js" defer></script>

@@ -1,0 +1,30 @@
+.reemb-filtros { gap: 12px; margin-bottom: 24px; }
+.reemb-filtros .clic-input { width: 200px; flex-basis: 200px; }
+.reemb-main .clic-kpi { height: auto; min-height: 100px; gap: 4px; padding: 16px 24px; }
+.reemb-main .clic-kpi__valor { font-size: 26px; line-height: 31px; }
+.reemb-trilha { color: var(--clic-azul-aco); margin-bottom: 8px; font-size: 14px; }
+.reemb-tabela th, .reemb-tabela tbody td { padding: 8px 12px; }
+.reemb-tabela tbody td { height: 42px; }
+.reemb-tabela button { background: transparent; }
+.reemb-selecao, .reemb-acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.reemb-selecao { margin-bottom: 16px; color: var(--clic-navy); }
+.reemb-selecao strong { margin-right: auto; }
+.reemb-main button:disabled { opacity: .5; cursor: default; }
+.reemb-main dialog { margin: auto; border: 1px solid var(--clic-borda); border-radius: 12px; padding: 24px; width: min(540px, 94vw); max-height: 90dvh; color: var(--clic-navy); }
+.reemb-main dialog::backdrop { background: rgb(6 27 46 / 52%); }
+.reemb-main dialog h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+.reemb-main dialog label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.reemb-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.reemb-largo { grid-column: 1/-1; }
+.reemb-acoes, #comprovante form { margin-top: 20px; }
+#erro-pedido { color: #a11a30; }
+#arquivo { overflow-wrap: anywhere; }
+#arquivo p { margin-bottom: 10px; }
+#arquivo a { text-decoration: underline; }
+.reemb-grafico { margin: 18px 0; display: grid; gap: 5px; }
+.reemb-grafico dt { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.reemb-grafico dd { margin: 0; height: 18px; background: var(--clic-grade-linha); border-radius: 4px; overflow: hidden; }
+.reemb-grafico dd span { display: block; height: 100%; background: var(--clic-navy); transform-origin: left; animation: reemb-barra .55s ease-out; }
+@keyframes reemb-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .reemb-grafico dd span { animation: none; } }
+@media (max-width: 600px) { .reemb-filtros .clic-input { flex: 1 1 140px; } .reemb-main .app-topo { flex-wrap: wrap; } }

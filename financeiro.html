@@ -14,9 +14,10 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/gestao-financeira.css">
 </head>
 <body>
-<script>/* guarda de sessão: roda antes da tela pintar */(function(){try{var s=sessionStorage.getItem("clic.sessao")||localStorage.getItem("clic.sessao");if(!s){location.replace("entrar.html");return;}var u=JSON.parse(s);if(u&&u.perfil==="Funcionário"&&!/horas-funcionario.html$/.test(location.pathname)){location.replace("horas-funcionario.html");}}catch(e){location.replace("entrar.html");}})();</script>
+
 <div class="clic-app">
   <aside class="clic-sidebar" id="sidebar" aria-label="Menu lateral">
     <a class="clic-sidebar__logo" href="index.html" aria-label="CLIC — página inicial">
@@ -27,7 +28,7 @@
       <a class="clic-menu-btn" href="financeiro.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Financeiro</a>
       <a class="clic-menu-btn" href="projetos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="M9 13h6"/></svg>Projetos</a>
       <a class="clic-menu-btn" href="horas.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>Horas</a>
-      <a class="clic-menu-btn" href="dashboard-reembolso.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg>Reembolso</a>
+      <a class="clic-menu-btn" href="reembolsos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg>Reembolso</a>
       <a class="clic-menu-btn" href="usuarios.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>Usuários</a>
     </nav>
     <div class="clic-sidebar__perfil">
@@ -40,6 +41,7 @@
   <main class="clic-app__main">
     <div class="app-topo">
       <h1 class="clic-app__titulo">Controle financeiro</h1>
+      <button class="clic-btn-app" type="button" data-novo-lancamento><svg class="ic ic-18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Novo lançamento</button>
     </div>
 
     <div class="app-filtros" id="filtros-financeiro">
@@ -51,9 +53,7 @@
           <svg class="ic ic-20" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></svg>
         </button>
       </div>
-      <div class="app-filtros__direita">
-        <button class="clic-btn-app" type="button" data-novo-lancamento><svg class="ic ic-18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Novo lançamento</button>
-      </div>
+
     </div>
 
     <div class="clic-kpis app-secao" id="kpi-financeiro">
@@ -88,54 +88,30 @@
     <div class="modal fade" id="modal-lancamento" tabindex="-1" aria-labelledby="modal-lancamento-titulo" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-clic-largo">
         <div class="modal-content">
-          <form id="form-lancamento" novalidate>
-            <div class="modal-header">
-              <h2 class="modal-title modal-titulo" id="modal-lancamento-titulo">Novo lançamento</h2>
+          <form id="form-lancamento">
+            <div class="modal-header"><div><h2 class="modal-title modal-titulo" id="modal-lancamento-titulo">Novo lançamento</h2>
+              <p>Registre uma entrada ou saída vinculada a um centro de custo.</p></div>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <div class="modal-body modal-corpo modal-corpo--grade">
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-descricao">Descrição</label>
-                <input class="clic-campo__input" id="novo-descricao" required>
-              </div>
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-data">Data</label>
-                <input class="clic-campo__input" id="novo-data" type="date">
-              </div>
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-valor">Valor</label>
-                <input class="clic-campo__input" id="novo-valor" inputmode="decimal" placeholder="0,00" required>
-              </div>
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-tipo">Tipo</label>
-                <select class="clic-campo__input" id="novo-tipo"><option>Entrada</option><option>Saída</option></select>
-              </div>
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-projeto">Projeto</label>
-                <select class="clic-campo__input" id="novo-projeto"></select>
-              </div>
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-cc">Centro de custo</label>
-                <input class="clic-campo__input" id="novo-cc" placeholder="26038">
-              </div>
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-categoria">Categoria</label>
-                <select class="clic-campo__input" id="novo-categoria">
-                  <option>Receita</option><option>Custo direto</option><option>Custo indireto</option><option>Reembolso</option>
-                </select>
-              </div>
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-nota">Nota fiscal</label>
-                <input class="clic-campo__input" id="novo-nota" placeholder="NF 1042">
-              </div>
-              <div class="clic-campo">
-                <label class="clic-campo__label" for="novo-custo">Custo de projeto</label>
-                <select class="clic-campo__input" id="novo-custo"><option>—</option><option>Sim</option><option>Não</option></select>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-tipo">Tipo</label><select class="clic-campo__input" id="novo-tipo" name="novo-tipo" ><option>Entrada</option><option>Saída</option></select></div>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-data">Data</label><input class="clic-campo__input" id="novo-data" name="novo-data" type="date" required></div>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-valor">Valor (R$)</label><input class="clic-campo__input" id="novo-valor" name="novo-valor" type="text" inputmode="decimal" placeholder="R$ 0,00" required></div>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-nota">Nota fiscal</label><input class="clic-campo__input" id="novo-nota" name="novo-nota" type="text" maxlength="80" placeholder="Número da NF"></div>
+              <div class="gestao-largo"><div class="clic-campo"><label class="clic-campo__label" for="novo-descricao">Descrição</label><input class="clic-campo__input" id="novo-descricao" name="novo-descricao" type="text" maxlength="200" required placeholder="Descreva o lançamento"></div></div>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-projeto">Projeto / centro de custo</label><select class="clic-campo__input" id="novo-projeto" name="novo-projeto" required></select></div>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-categoria">Categoria</label><select class="clic-campo__input" id="novo-categoria" name="novo-categoria" ><option>Receita</option><option>Custo direto</option><option>Custo indireto</option><option>Reembolso</option></select></div>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-plano">Plano de contas</label><select class="clic-campo__input" id="novo-plano" name="novo-plano" ></select></div>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-prestador">Tomador / prestador</label><select class="clic-campo__input" id="novo-prestador" name="novo-prestador" ></select></div>
+              <div class="clic-campo"><label class="clic-campo__label" for="novo-custo">Custo de projeto</label><select class="clic-campo__input" id="novo-custo" name="novo-custo" ><option>Sim</option><option>Não</option></select></div>
+              <div class="clic-campo"><span class="clic-campo__label">Pagamento</span><div class="gestao-opcoes"><label><input type="checkbox" id="novo-pago">Já foi pago</label></div></div>
+              <div class="clic-campo gestao-largo"><label class="clic-campo__label" for="novo-arquivo">Comprovante / nota fiscal (opcional)</label>
+                <label class="gestao-anexo"><span id="nome-arquivo">Arraste um arquivo ou clique para anexar</span><input id="novo-arquivo" type="file" aria-label="Anexar comprovante ou nota fiscal"></label>
               </div>
             </div>
             <div class="modal-footer">
+              <button type="submit" class="clic-btn-app">Salvar lançamento</button>
               <button type="button" class="clic-btn-app clic-btn-app--contorno" data-bs-dismiss="modal">Cancelar</button>
-              <button type="submit" class="clic-btn-app">Salvar</button>
             </div>
           </form>
         </div>
@@ -150,8 +126,11 @@
 <script src="js/tabela.js" defer></script>
 <script src="js/toasts.js" defer></script>
 <script src="js/ui.js" defer></script>
+<script src="js/permissoes.js" defer></script>
 <script src="js/app.js" defer></script>
+<script src="js/cadastros-financeiros.js" defer></script>
 <script src="js/financeiro.js" defer></script>
 
+<script src="js/lancamento.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plano de contas — CLIC</title>
+  <meta name="description" content="CLIC — controle financeiro, projetos, horas e reembolsos.">
+  <link rel="icon" href="assets/img/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/gestao-financeira.css">
+</head>
+<body>
+
+<div class="clic-app">
+  <aside class="clic-sidebar" id="sidebar" aria-label="Menu lateral">
+    <a class="clic-sidebar__logo" href="index.html" aria-label="CLIC — página inicial">
+      <img src="assets/img/logo-oficial-dark.png" alt="CLIC" width="120" height="144">
+    </a>
+    <nav class="clic-sidebar__menu" aria-label="Navegação do sistema">
+      <a class="clic-menu-btn" href="dashboard-financeiro.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>Dashboard</a>
+      <a class="clic-menu-btn" href="financeiro.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Financeiro</a>
+      <a class="clic-menu-btn" href="projetos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="M9 13h6"/></svg>Projetos</a>
+      <a class="clic-menu-btn" href="horas.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>Horas</a>
+      <a class="clic-menu-btn" href="reembolsos.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg>Reembolso</a>
+      <a class="clic-menu-btn" href="usuarios.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg>Usuários</a>
+    </nav>
+    <div class="clic-sidebar__perfil">
+      <span class="clic-sidebar__avatar">CM</span>
+      <span class="clic-sidebar__nome">Carlos Milan</span>
+      <span class="clic-sidebar__cargo">Administrador</span>
+      <a class="clic-sidebar__sair" href="entrar.html" data-sair>Sair</a>
+    </div>
+  </aside>
+  <main class="clic-app__main">
+    <p class="gestao-trilha"><a href="financeiro.html">Financeiro</a> › Plano de contas</p>
+    <div class="app-topo"><h1 class="clic-app__titulo">Plano de contas</h1><button type="button" id="novo" class="clic-btn-app">+ Nova conta</button></div>
+    <div class="app-filtros"><div class="app-filtros__grupo">
+      <input type="search" class="clic-input" id="busca" placeholder="Buscar por código ou nome" aria-label="Buscar por código ou nome">
+      <select class="clic-input clic-input--select" id="filtro-tipo" aria-label="Filtrar por tipo"><option value="">Tipo: Todos</option><option>Receita</option><option>Despesa</option><option>Reembolso</option></select>
+    </div></div>
+    <div class="gestao-grid" id="catalogo" data-catalogo="contas">
+      <div class="clic-tabela-wrap table-responsive"><table class="clic-tabela">
+        <thead><tr><th scope="col">Código</th><th scope="col">Conta</th><th scope="col">Tipo</th><th scope="col">Natureza</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead><tbody id="registros"></tbody>
+      </table></div>
+      <form id="editor" class="gestao-card" hidden>
+        <h2 id="titulo-editor">Nova conta</h2>
+        <div class="gestao-coluna">
+          <div class="gestao-grade-conta"><div class="clic-campo"><label class="clic-campo__label" for="codigo">Código</label><input class="clic-campo__input" id="codigo" name="codigo" type="text" required maxlength="20"></div><div class="clic-campo"><label class="clic-campo__label" for="nome">Nome da conta</label><input class="clic-campo__input" id="nome" name="nome" type="text" required maxlength="100"></div></div>
+<div class="clic-campo"><label class="clic-campo__label" for="tipo">Tipo</label><select class="clic-campo__input" id="tipo" name="tipo" ><option>Receita</option><option>Despesa</option><option>Reembolso</option></select></div>
+<div class="clic-campo"><label class="clic-campo__label" for="natureza">Natureza</label><select class="clic-campo__input" id="natureza" name="natureza" ><option>Direta</option><option>Indireta</option></select></div>
+<div class="clic-campo"><label class="clic-campo__label" for="pai">Conta pai</label><select class="clic-campo__input" id="pai" name="pai" ><option>1 · Receitas</option><option>2 · Despesas</option><option>3 · Despesas indiretas</option></select></div>
+          <fieldset><legend class="clic-campo__label">Status</legend><div class="gestao-opcoes">
+            <label><input type="radio" name="status" value="Ativa" checked>Ativa</label><label><input type="radio" name="status" value="Inativa">Inativa</label>
+          </div></fieldset>
+        </div>
+        <div class="gestao-acoes"><button class="clic-btn-app" type="submit">Salvar conta</button><button id="cancelar" class="clic-btn-app clic-btn-app--contorno" type="button">Cancelar</button></div>
+      </form>
+    </div>
+  </main>
+</div>
+<script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+<script src="js/sessao.js" defer></script>
+<script src="js/formatadores.js" defer></script>
+<script src="js/dados.js" defer></script>
+<script src="js/tabela.js" defer></script>
+<script src="js/toasts.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/permissoes.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/cadastros-financeiros.js" defer></script>
+<script src="js/editor-financeiro.js" defer></script>
+
+</body>
+</html>

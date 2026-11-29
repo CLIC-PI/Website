@@ -6,7 +6,7 @@ Sem build: qualquer servidor estático serve a pasta.
 
 ## Como rodar
 
-Publicado no **GitHub Pages** (branch `main`, pasta raiz): https://nicolaspreviatodev.github.io/clic/
+Repositório do site: https://github.com/CLIC-PI/Website
 
 Localmente:
 
@@ -20,7 +20,7 @@ para servir o site (os pacotes npm só são usados pelos scripts de `tools/`).
 
 ## Login do protótipo
 
-A sessão é simulada em `js/sessao.js`. **Qualquer senha com 8+ caracteres funciona.**
+As contas de demonstração abaixo aceitam uma senha com seis ou mais caracteres até que seja redefinida. Contas criadas pelo formulário usam a senha cadastrada e um código de recuperação pessoal.
 
 | E-mail | Nome | Perfil | Cai em |
 |---|---|---|---|
@@ -30,10 +30,10 @@ A sessão é simulada em `js/sessao.js`. **Qualquer senha com 8+ caracteres func
 | `luizbueno@gmail.com` | Luiz Bueno | Gestor | `dashboard-financeiro.html` |
 | `salinhastropa@gmail.com` | Lucas Willian | Funcionário | `horas-funcionario.html` |
 
-E-mail válido fora da lista entra como **Gestor**, com o nome tirado do endereço.
+Novas contas são cadastradas como Gestor. Os dados, anexos e credenciais de demonstração são locais ao navegador, sem sincronização entre dispositivos ou envio de e-mails.
 As telas internas são protegidas: sem sessão, voltam para `entrar.html`.
 
-## Páginas (16)
+## Páginas
 
 | Página | Origem no Figma | Interatividade |
 |---|---|---|
@@ -51,7 +51,13 @@ As telas internas são protegidas: sem sessão, voltam para `entrar.html`.
 | `dashboard-financeiro.html` | ModuloDashboardFinanceiro | rosquinhas e barras calculadas, tooltip, legenda liga/desliga, contagem nos KPIs |
 | `dashboard-horas.html` | ModuloDashboardHoras | barras horizontais calculadas, tooltip |
 | `dashboard-reembolso.html` | ModuloDashboardReembolso | barras + rosquinha calculadas, tooltip |
-| `em-construcao.html` | — | recebe `?secao=reembolso` ou `?secao=projetos` e mostra o nome no título |
+| `dashboard-projetos.html` | Dashboard de projetos | Receitas por tipo, orçamento, custos realizados e saldo por projeto |
+| `plano-contas.html`, `prestadores.html` | Cadastros financeiros | Busca, filtros, inclusão e edição |
+| `projeto-novo.html` | Novo projeto | Cadastro, orçamento, equipe e edição |
+| `horas-calendario.html`, `horas-usuario.html` | Calendários de horas | Dia e semana, resumo e tabela por colaborador |
+| `reembolsos.html`, `reembolso-aprovacao.html` | Reembolsos | Solicitação com comprovante, acompanhamento, aprovação e recusa |
+| `custo-hora.html` | Custo por hora | Histórico e reajustes por vigência |
+| `em-construcao.html` | Compatibilidade | Redireciona links antigos para o módulo correspondente |
 | `404.html` | — | mesmo estilo do login, botão de volta ao início |
 
 ## Estrutura
@@ -107,8 +113,7 @@ node tools/d6d7.mjs              # mockups vivos, atalhos / e Esc, filtros lembr
 node tools/compare.mjs           # capturas de todas as páginas em 1440px
 ```
 
-Estado atual: **todos em verde**. O detalhe das ocorrências encontradas e corrigidas está em
-`AUDITORIA.md`; o balanço da Fase 2 está em `RELATORIO-FASE2.md`.
+As auditorias anteriores estão em `AUDITORIA.md` e `RELATORIO-FASE2.md`.
 
 ## Divergências registradas (decisões conscientes)
 
@@ -116,8 +121,6 @@ Estado atual: **todos em verde**. O detalhe das ocorrências encontradas e corri
    divergente do design system oficial (#0C3C67/#FFB703, Plus Jakarta Sans). O código
    reproduz o frame como desenhado; o escopo `body.page-sobre` troca os tokens.
 2. **ModuloHoras 07a duplicado** (120:191 e 120:454, ambos ocioso). Foi implementado um.
-3. **Dashboard Projetos e tela Reembolso (app)** não existem no .fig → `em-construcao.html`
-   mantém a navegação viva.
 4. **Mockups da landing** são reconstruções em HTML/CSS/SVG a partir do vetor extraído
    (não imagens), incluindo os gráficos do painel financeiro.
 5. **"Escrever Aqui"** (funções da equipe na Sobre) é texto placeholder do próprio Figma,
