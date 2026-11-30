@@ -4,6 +4,7 @@
   const gestor = {
     Dashboard: ['ver'], Financeiro: ['ver', 'incluir'], Projetos: ['ver', 'incluir', 'editar'],
     Horas: ['ver', 'incluir', 'editar'], Reembolso: ['ver', 'incluir', 'editar', 'aprovar'],
+    'Usuários e perfis': ['ver'],
     'Tomador / prestador': ['ver', 'incluir', 'editar']
   };
   const funcionario = { Projetos: ['ver'], Horas: ['ver', 'incluir', 'editar'], Reembolso: ['ver', 'incluir', 'editar'] };
@@ -15,7 +16,7 @@
       escopo = 'Todos';
     } else if (perfil === 'Gestor' && gestor[tela]) {
       permitidas = gestor[tela];
-      escopo = tela === 'Tomador / prestador' ? 'Todos' : 'Dos seus projetos';
+      escopo = ['Tomador / prestador', 'Usuários e perfis'].includes(tela) ? 'Todos' : 'Dos seus projetos';
     } else if (perfil === 'Funcionário' && funcionario[tela]) {
       permitidas = funcionario[tela];
       escopo = { Projetos: 'Só os que participa', Horas: 'Só as próprias', Reembolso: 'Só os próprios' }[tela];

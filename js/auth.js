@@ -7,12 +7,17 @@
   'use strict';
 
   var sessao = global.CLIC.sessao;
+  function destinoAposLogin(usuario) {
+    const destino = new URLSearchParams(location.search).get('destino');
+    if (destino === 'usuarios' && sessao.pode('Usuários e perfis')) return 'usuarios.html';
+    return sessao.inicioPorPerfil(usuario.perfil);
+  }
 
   /* ---------- Já logado não vê login/criar conta ---------- */
   var ehEntrada = /entrar\.html$/.test(location.pathname) || /criar-conta\.html$/.test(location.pathname);
   var atual = sessao.ler();
   if (ehEntrada && atual) {
-    location.replace(sessao.inicioPorPerfil(atual.perfil));
+    location.replace(destinoAposLogin(atual));
     return;
   }
 
@@ -113,7 +118,7 @@
       var btn = formEntrar.querySelector('.clic-btn-auth');
       carregar(btn);
       setTimeout(function () {
-        location.href = sessao.inicioPorPerfil(r.usuario.perfil);
+        location.href = destinoAposLogin(r.usuario);
       }, 600);
     });
   }

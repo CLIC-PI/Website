@@ -3,9 +3,11 @@
   'use strict';
   const sessao = CLIC.sessao;
   const usuario = sessao.ler();
-  if (!usuario) { location.replace('entrar.html'); return; }
-
   const pagina = location.pathname.split('/').pop();
+  if (!usuario) {
+    location.replace(pagina === 'usuarios.html' ? 'entrar.html?destino=usuarios' : 'entrar.html');
+    return;
+  }
   const funcionario = usuario.perfil === 'Funcionário';
   const grupos = [
     ['Dashboard', [
