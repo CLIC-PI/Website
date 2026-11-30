@@ -29,3 +29,12 @@
 #soma{margin-left:auto}.hu-step:focus-visible,.hu-evento:focus-visible{outline:3px solid #0c3c67}
 @media(max-width:1000px){.hu-split{grid-template-columns:1fr}}
 @media(max-width:600px){.hu-dialog{padding:1rem}.hu-dialog form{grid-template-columns:1fr}.hu-bar label{width:100%}#soma{margin-left:0}.hu-scroll{padding:.5rem}}
+
+@media (min-width: 1200px) {
+  .clic-app__main:has(:is(#form-custo,#form-usuario-editar)) .hu-crumb { line-height: 16px; margin-top: -21px; margin-bottom: 5px; }
+  .clic-app__main:has(#form-usuario-editar) .app-topo { margin-bottom: 22px; }
+  .usuario-dados { min-height: 170px; margin-bottom: 24px; }
+  .usuario-dados .app-titulo-secao { margin-bottom: 5px; }
+  .usuario-dados__campo .clic-input { height: 39px; }
+  .clic-app__main:has(#form-custo) > .hu-bar { margin: 30px 0 24px; }
+}

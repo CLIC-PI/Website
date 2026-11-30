@@ -546,9 +546,6 @@ button.clic-badge:hover{filter:brightness(.96)}
 .dash-barras__legenda .clic-legenda-toggle.desligada{opacity:.45;text-decoration:line-through}
 
 /* ---------- Filtro de projetos: rótulo + campo ---------- */
-.projeto-filtro{display:flex;flex-direction:column;gap:4px;width:248px;min-width:0}
-.projeto-filtro__label{font:700 12px/15px var(--clic-font-inter);color:var(--clic-texto-app)}
-@media (max-width:1199.98px){.projeto-filtro{width:100%}}
 
 /* ---------- Classes que substituíram estilos inline ---------- */
 .aviso-js{

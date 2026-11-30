@@ -37,12 +37,12 @@
       <a class="clic-sidebar__sair" href="entrar.html" data-sair>Sair</a>
     </div>
   </aside>
-  <main class="clic-app__main">
+  <main class="clic-app__main projetos-main">
     <div class="app-topo">
       <h1 class="clic-app__titulo">Projetos</h1>
       <a class="clic-btn-app" href="projeto-novo.html" data-novo-projeto>+ Novo projeto</a>
     </div>
-    <div class="app-filtros" id="filtros-projetos">
+    <div class="app-filtros filtros-projetos" id="filtros-projetos">
       <div class="app-filtros__grupo">
         <div class="projeto-filtro">
           <label class="projeto-filtro__label" for="p-cc">CC</label>
@@ -68,7 +68,8 @@
 
     <div class="clic-tabela-wrap">
       <div class="table-responsive">
-        <table class="clic-tabela" id="tabela-projetos">
+        <table class="clic-tabela tabela-projetos" id="tabela-projetos">
+          <colgroup><col style="width:10.4%"><col style="width:14%"><col style="width:15.5%"><col style="width:14.8%"><col style="width:12%"><col style="width:12.3%"><col style="width:11.2%"><col style="width:9.8%"></colgroup>
           <thead>
             <tr><th>CC</th><th>Projeto</th><th>Tipo</th><th>Responsável</th><th>Situação</th><th>Início</th><th>Fim</th><th>Horas</th></tr>
           </thead>

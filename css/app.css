@@ -8,7 +8,35 @@
 .app-topo .clic-app__titulo{flex:none}
 .app-filtros{display:flex;gap:20px;align-items:center;margin-bottom:32px;flex-wrap:wrap}
 .app-filtros__grupo{display:flex;gap:20px;align-items:center;flex:1;min-width:0;flex-wrap:wrap}
-.app-filtros .clic-input{width:220px;flex:0 1 220px;min-width:0}
+.app-filtros .clic-input{width:220px;min-width:0}
+/* Projetos — campos de 248 × 48 e intervalos de 24 no quadro de 1440 px. */
+.projetos-main .app-topo{margin-bottom:24px}
+.projetos-main .app-topo .clic-btn-app{height:34px}
+.filtros-projetos{margin-bottom:24px}
+.filtros-projetos .app-filtros__grupo{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 48px;gap:24px;align-items:end
+}
+.projeto-filtro{display:grid;gap:6px;min-width:0}
+.projeto-filtro__label{font:600 14px/18px var(--clic-font-jakarta);color:var(--clic-navy)}
+.filtros-projetos .projeto-filtro .clic-input{
+  height:48px;width:100%;padding:0 13px;border-color:var(--clic-borda-input);
+  font:400 15px/19px var(--clic-font-jakarta)
+}
+.filtros-projetos .clic-input::placeholder{color:var(--clic-placeholder)}
+.filtros-projetos .clic-limpar-filtros{grid-column:1/-1;justify-self:start}
+.tabela-projetos{min-width:860px;table-layout:fixed}
+.tabela-projetos th:nth-child(n+5),.tabela-projetos td:nth-child(n+5){text-align:center}
+.tabela-projetos tbody a{font:inherit}
+.tabela-projetos tbody a:hover{text-decoration:underline}
+@media(max-width:767.98px){
+  .filtros-projetos .app-filtros__grupo{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .filtros-projetos .clic-btn-icone{grid-column:2;justify-self:end}
+}
+@media(max-width:479.98px){
+  .filtros-projetos .app-filtros__grupo{grid-template-columns:minmax(0,1fr)}
+  .filtros-projetos .clic-btn-icone{grid-column:1}
+}
+
 .app-filtros__direita{display:flex;gap:16px;align-items:center;margin-left:auto;flex:none}
 .app-secao{margin-bottom:32px}
 .app-secao:last-child{margin-bottom:0}
@@ -73,7 +101,7 @@
 /* ---------- Cards de gráfico ---------- */
 .dash-grid{display:grid;gap:16px;margin-bottom:16px}
 .dash-grid--duas{grid-template-columns:1fr 1fr}
-.dash-grid--lateral{grid-template-columns:720px 1fr}
+.dash-grid--lateral{grid-template-columns:minmax(0,720fr) minmax(0,400fr)}
 @media (max-width:1199.98px){.dash-grid--lateral{grid-template-columns:1fr}}
 @media (max-width:991.98px){.dash-grid--duas{grid-template-columns:1fr}}
 .dash-card{background:#fff;border-radius:12px;padding:20px 24px;min-width:0}
@@ -82,7 +110,8 @@
 .dash-card__titulo{font:700 16px/19px var(--clic-font-inter);color:var(--clic-navy);margin-bottom:20px}
 .dash-donut-wrap{display:flex;align-items:center;gap:36px;flex-wrap:wrap}
 .dash-donut{flex:none;width:220px;max-width:100%;height:176px}
-.dash-legenda{display:flex;flex-direction:column;gap:18px;flex:1;min-width:0}
+.dash-donut svg{max-width:100%}
+.dash-legenda{display:flex;flex-direction:column;gap:18px;flex:1 1 100px;min-width:0}
 .dash-legenda__item{display:flex;gap:8px;align-items:flex-start}
 .dash-legenda__cor{width:12px;height:12px;border-radius:3px;margin-top:2px;flex:none}
 .dash-legenda__nome{font:400 13px/16px var(--clic-font-inter);color:var(--clic-navy)}
@@ -113,9 +142,9 @@
 
 /* Editor de usuário */
 .usuario-dados{background:#fff;border-radius:12px;padding:20px 24px 24px;margin-bottom:16px}
-.usuario-dados__grid{display:grid;grid-template-columns:339px 339px 199px 159px;gap:16px}
+.usuario-dados__grid{display:grid;grid-template-columns:minmax(0,339fr) minmax(0,339fr) minmax(0,199fr) minmax(0,159fr);gap:16px}
 @media (max-width:1359.98px){.usuario-dados__grid{grid-template-columns:2fr 2fr 1fr 1fr}}
-.usuario-dados__campo{display:flex;flex-direction:column;gap:5px}
+.usuario-dados__campo{min-width:0;display:flex;flex-direction:column;gap:5px}
 .usuario-dados__label{font:700 12px/15px var(--clic-font-inter);color:var(--clic-texto-app)}
 .usuario-dados__nota{font:400 13px/16px var(--clic-font-inter);color:var(--clic-texto-app);margin-top:21px}
 .usuario-permissoes{background:#fff;border-radius:12px;padding:18px 24px 24px}
@@ -149,7 +178,7 @@
 }
 @media (max-width:767.98px){
   .dash-donut-wrap{flex-direction:column;align-items:flex-start}
-  .dash-legenda{width:100%}
+  .dash-legenda{width:100%;flex-basis:auto}
   .app-topo{flex-direction:column;align-items:flex-start}
   .app-filtros,.app-filtros__grupo{flex-direction:column;align-items:stretch;width:100%}
   .app-filtros .clic-input{width:100%}
@@ -189,7 +218,7 @@
   .abrir-nav {display:inline-flex;align-items:center;min-height:40px;margin-bottom:16px;padding:0 14px;border:1px solid var(--clic-azul-aco);border-radius:8px;background:white;color:var(--clic-navy);font-weight:600}
   .clic-sidebar:not(.aberta) {visibility:hidden}
 }
-@media(max-width:767.98px){.app-filtros .clic-input{flex-basis:auto}.dash-card{padding:16px}.dash-projetos .dash-card{min-height:0}}
+@media(max-width:767.98px){.dash-card{padding:16px}.dash-projetos .dash-card{min-height:0}}
 
 .clic-sidebar__avatar {grid-column:1}
 .clic-sidebar__nome,.clic-sidebar__cargo {grid-column:2}
@@ -201,3 +230,25 @@
 .clic-kpi--dash {display:block}
 .clic-kpi--dash .clic-kpi__valor {font-size:clamp(1.5rem,2.35vw,2.125rem);line-height:1.2}
 @media(min-width:768px){.dash-linha-topo .dash-abas{width:495px}.dash-linha-topo .dash-abas a{flex:1;justify-content:center}.dash-projetos{gap:24px;margin-bottom:24px}}
+
+/* Alinhamento vertical dos módulos no quadro desktop do Figma. */
+@media (min-width: 1200px) {
+  .clic-app__main:has(#filtros-financeiro) { background: #fff; }
+  .clic-app__main:has(#filtros-financeiro) .app-topo,
+  .clic-app__main:has(#filtros-usuarios) .app-topo {
+    position: relative; min-height: 34px; margin-bottom: 30px;
+  }
+  .clic-app__main:has(#filtros-financeiro) .app-topo button,
+  .clic-app__main:has(#filtros-usuarios) .app-topo button {
+    position: absolute; right: 0; top: -4px;
+  }
+  #filtros-financeiro { margin-bottom: 24px; }
+  #kpi-financeiro { margin-bottom: 32px; }
+  #tabela-financeiro tbody td { height: 54px; }
+  .clic-app__main:has(.app-horas-grid) .app-topo { height: 34px; margin-bottom: 30px; }
+  .clic-app__main:has(.app-horas-grid) .hu-tabs { align-self: flex-start; }
+  .registro-manual { min-height: 200px; }
+  .app-filtros--horas { margin-bottom: 24px; }
+  #kpi-dash-fin + .dash-grid { gap: 24px; min-height: 272px; margin-bottom: 24px; }
+  #kpi-dash-horas + .dash-grid { min-height: 360px; margin-bottom: 24px; }
+}

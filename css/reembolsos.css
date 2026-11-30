@@ -1,5 +1,5 @@
-.reemb-filtros { gap: 12px; margin-bottom: 24px; }
-.reemb-filtros .clic-input { width: 200px; flex-basis: 200px; }
+.reemb-filtros { gap: 16px; margin-bottom: 24px; }
+.reemb-filtros .clic-input { width: 200px; }
 .reemb-main .clic-kpi { height: auto; min-height: 100px; gap: 4px; padding: 16px 24px; }
 .reemb-main .clic-kpi__valor { font-size: 26px; line-height: 31px; }
 .reemb-trilha { color: var(--clic-azul-aco); margin-bottom: 8px; font-size: 14px; }
@@ -27,4 +27,24 @@
 .reemb-grafico dd span { display: block; height: 100%; background: var(--clic-navy); transform-origin: left; animation: reemb-barra .55s ease-out; }
 @keyframes reemb-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .reemb-grafico dd span { animation: none; } }
-@media (max-width: 600px) { .reemb-filtros .clic-input { flex: 1 1 140px; } .reemb-main .app-topo { flex-wrap: wrap; } }
+@media (max-width: 600px) { .reemb-main .app-topo { flex-wrap: wrap; } }
+
+@media (max-width: 767.98px) {
+  .reemb-filtros .clic-input { width: 100%; }
+}
+@media (min-width: 1200px) {
+  .reemb-main:has(.reemb-trilha) { position: relative; }
+  .reemb-trilha { position: absolute; top: 27px; line-height: 16px; margin: 0; }
+  .reemb-main .app-topo { min-height: 34px; margin-bottom: 30px; }
+  .reemb-main .app-topo h1 { align-self: flex-start; }
+  .reemb-main .app-topo:has(#solicitar) { position: relative; }
+  .reemb-main #solicitar { position: absolute; right: 0; top: -8px; width: 230px; height: 44px; }
+  .reemb-main:has(#solicitar) #indicadores { margin-bottom: 42px; }
+  .reemb-main:has(.reemb-trilha) #indicadores { margin-bottom: 24px; }
+  .reemb-selecao { min-height: 56px; padding: 6px 20px 6px 24px; border-radius: 8px; background: #fff; margin-bottom: 73px; }
+  .reemb-selecao button { height: 44px; min-width: 110px; }
+  .reemb-selecao #aprovar { min-width: 130px; }
+}
+@media (min-width: 1200px) {
+  .dash-kpis-reembolso + .dash-grid--lateral { min-height: 420px; margin-bottom: 24px; }
+}

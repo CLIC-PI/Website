@@ -221,7 +221,7 @@
 .clic-ferramentas,.clic-recurso{scroll-margin-top:104px}
 
 /* ---------- Responsivo ---------- */
-@media (max-width:1199.98px){
+@media (max-width:1247.98px){
   .clic-hero__inner{flex-direction:column;align-items:flex-start;gap:64px}
   .clic-hero__esq{width:100%}
   .clic-hero__dir{width:100%}

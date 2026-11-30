@@ -36,3 +36,10 @@
 #modal-lancamento .modal-header p { margin:6px 0 0; font-size:.875rem; color:var(--clic-texto-sec) }
 @media(max-width:1050px){ .gestao-grid { grid-template-columns: minmax(0,1fr) } .gestao-equipe details div { position:static } }
 @media(max-width:600px){ .gestao-trilha{margin-top:0}.gestao-card { padding:16px } .gestao-campos { grid-template-columns: 1fr } #modal-lancamento .modal-dialog{margin:.5rem} }
+
+@media (min-width: 1200px) {
+  .gestao-trilha { line-height: 16px; margin-top: -21px; margin-bottom: 5px; }
+  .clic-app__main:has(.gestao-trilha) .app-topo { position: relative; margin-bottom: 30px; }
+  .clic-app__main:has(.gestao-trilha) .app-topo #novo { position: absolute; top: -8px; right: 0; width: 190px; height: 44px; }
+  .clic-app__main:has(.gestao-trilha) .app-filtros { margin-bottom: 24px; }
+}
